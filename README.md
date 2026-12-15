@@ -3,7 +3,7 @@
 Documentation-first Django e-commerce project for a creator-led art gallery.
 
 ## Current stage
-Milestone **M7** (Customer customisation requests with optional Pillow-validated reference image, owner/staff-only attachment protection, and creator review in Django Unfold admin) is implemented and ready for owner acceptance before starting M8.
+Milestone **M8** (Orders & Quote Lifecycle: order request submission with immutable address/item snapshots, creator-issued versioned quotes with adjustable 72h expiry & stock reservation/release, customer quote approve/reject, and status timeline) is implemented and ready for owner acceptance before starting M9.
 
 ## Local setup
 1. Create and activate the virtual environment (Python 3.12+):

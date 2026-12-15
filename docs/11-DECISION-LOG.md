@@ -38,6 +38,7 @@ This log separates user-confirmed business decisions from technical recommendati
 | D-030 | Stock policy (U-004): track `available_quantity` and `reserved_quantity` per `Product`; reserve stock when creator issues a final quote, deduct permanently upon manual payment verification, and release reservation if quote is rejected or expires | Approved |
 | D-031 | Guest browser-local wishlist automatically merges valid published items into the customer's account wishlist upon sign-in (U-012) | Approved |
 | D-032 | Customisation requests support an optional customer-uploaded reference image (JPEG/PNG/WebP only, max 5 MB, Pillow content-validated, EXIF-stripped, UUID filename under local media; never served publicly without owner/admin check) (U-009) | Approved |
+| D-033 | Quote expiry & revision policy (U-005): default quote validity is 72 hours (adjustable per quote by creator); expired or rejected quotes release reserved stock; revisions create immutable new versions (`v2`, `v3`, ...) preserving full quote history | Approved |
 
 ## B. Technical recommendations, not yet owner-approved
 
@@ -54,7 +55,6 @@ This log separates user-confirmed business decisions from technical recommendati
 |---|---|---|
 | U-001 | Hosting provider, region, and deployment model | Cost, backups, media, operations |
 | U-003 | Exact shipping calculation inputs/rules | Quote form and customer-facing breakdown |
-| U-005 | Quote expiry and revision policy | Order workflow |
 | U-006 | Exact tax/GST treatment, registration details, and invoice wording | Avoid incorrect tax claims |
 | U-007 | Email provider and verification/reset flow | Account security and notifications |
 | U-008 | Whether WhatsApp means click-to-chat only, automated notifications, or both | Provider, credentials, cost, templates |
@@ -143,6 +143,15 @@ Earlier answers included `Q1 = a,b,c` and `Q6 = D`, but the exact question wordi
 - **Decision:** Allow an optional reference image per customisation request. Restrict strictly to Pillow-validated JPEG, PNG, and WebP images (max 5 MB, max 4000×4000 px), strip EXIF metadata, save with safe UUID filenames under `media/customisations/<YYYY>/<MM>/`, and serve downloads only through an authenticated owner/admin view so private customer reference images are never publicly guessable or exposed.
 - **Decision owner:** Project Owner
 - **Impacted documents/requirements:** `02-ARCHITECTURE.md`, `03-DATABASE-DESIGN.md`, `06-SECURITY.md`, `FR-041`, `NFR-003`, `NFR-004`
+- **Status:** Approved
+
+### D-033: Quote Expiry & Revision Policy
+- **Date:** 2026-12-15
+- **Context/problem:** Needed an approved quote validity and revision policy before Milestone M8 (`U-005`, `FR-058`, `D-030`).
+- **Options considered:** Indefinite quotes vs. fixed expiry vs. 72-hour default with creator-adjustable expiry.
+- **Decision:** Default quote validity is 72 hours, adjustable per quote by the creator. Quotes are immutable once issued; revisions supersede the prior version and create `v2`, `v3`, etc. When a quote is rejected or expires, reserved stock is released cleanly.
+- **Decision owner:** Project Owner
+- **Impacted documents/requirements:** `01-SRS.md`, `03-DATABASE-DESIGN.md`, `04-BUSINESS-WORKFLOWS.md`, `FR-058`, `D-030`
 - **Status:** Approved
 
 ## F. Change control

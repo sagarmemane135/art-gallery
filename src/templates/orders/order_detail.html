@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}Order {{ order.order_reference }} — Art Gallery{% endblock %}
+
+{% block content %}
+<nav aria-label="Breadcrumb" class="breadcrumb">
+    <a href="{% url 'orders:order_list' %}">My Orders</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{{ order.order_reference }}</span>
+</nav>
+
+<section class="gallery-header">
+    <div class="section-header">
+        <div>
+            <p class="eyebrow">Order Reference</p>
+            <h1 style="margin: 0;">{{ order.order_reference }}</h1>
+        </div>
+        <span class="status-pill status-{{ order.status }}">{{ order.get_status_display }}</span>
+    </div>
+</section>
+
+<div class="prep-layout store-section">
+    <div class="prep-items">
+        {% if active_quote and active_quote.decision == "pending" %}
+            <section class="card quote-highlight-card">
+                <p class="eyebrow">Final Quote Ready (v{{ active_quote.version }})</p>
+                <h2 style="margin-top: 0;">Review &amp; Decide on Your Quote</h2>
+                <div class="summary-row">
+                    <span>Artwork items subtotal</span>
+                    <span>&#8377;{{ active_quote.items_subtotal }}</span>
+                </div>
+                <div class="summary-row">
+                    <span>Shipping (India)</span>
+                    <span>&#8377;{{ active_quote.shipping_amount }}</span>
+                </div>
+                {% if active_quote.extra_charges_amount > 0 %}
+                    <div class="summary-row">
+                        <span>Customisation / other charges</span>
+                        <span>&#8377;{{ active_quote.extra_charges_amount }}</span>
+                    </div>
+                {% endif %}
+                <div class="summary-row quote-total-row">
+                    <strong>Final Payable Total</strong>
+                    <strong>&#8377;{{ active_quote.total }}</strong>
+                </div>
+                <p class="help-text">
+                    Quote v{{ active_quote.version }} issued {{ active_quote.created_at|date:"d M Y, H:i" }} &middot;
+                    Valid until {{ active_quote.expires_at|date:"d M Y, H:i" }}.
+                </p>
+                {% if active_quote.notes %}
+                    <div class="notice-box">
+                        <strong>Creator notes:</strong> {{ active_quote.notes|linebreaksbr }}
+                    </div>
+                {% endif %}
+                <p class="help-text">
+                    Approving this quote confirms the payable total. Payment is a separate step and is verified manually by the creator.
+                </p>
+                <div class="actions-row" style="margin-top: 1rem;">
+                    <form method="post" action="{% url 'orders:quote_approve' order.order_reference active_quote.pk %}" class="inline-form">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-primary">Approve Final Quote</button>
+                    </form>
+                    <form method="post" action="{% url 'orders:quote_reject' order.order_reference active_quote.pk %}" class="inline-form">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">Reject Quote</button>
+                    </form>
+                </div>
+            </section>
+        {% endif %}
+
+        <section class="card">
+            <h2 style="margin-top: 0;">Order Items Snapshot</h2>
+            {% for item in order.items.all %}
+                <div class="summary-row">
+                    <div>
+                        <strong>{{ item.product_name_snapshot }}</strong>
+                        {% if item.option_snapshot %}
+                            <div class="help-text" style="margin: 0;">{{ item.option_snapshot }}</div>
+                        {% endif %}
+                        <div class="help-text" style="margin: 0;">Qty {{ item.quantity }} &times; &#8377;{{ item.unit_price_snapshot }}</div>
+                    </div>
+                    <strong>&#8377;{{ item.line_total_snapshot }}</strong>
+                </div>
+            {% endfor %}
+            <div class="summary-row">
+                <span>Items subtotal</span>
+                <strong>&#8377;{{ order.items_subtotal_snapshot }}</strong>
+            </div>
+            {% if order.shipping_amount > 0 %}
+                <div class="summary-row">
+                    <span>Quoted shipping</span>
+                    <span>&#8377;{{ order.shipping_amount }}</span>
+                </div>
+            {% endif %}
+            {% if order.extra_charges_amount > 0 %}
+                <div class="summary-row">
+                    <span>Additional charges</span>
+                    <span>&#8377;{{ order.extra_charges_amount }}</span>
+                </div>
+            {% endif %}
+            <div class="summary-row quote-total-row">
+                <strong>Current Total</strong>
+                <strong>&#8377;{{ order.grand_total }}</strong>
+            </div>
+        </section>
+
+        {% if quotes %}
+            <section class="card">
+                <h2 style="margin-top: 0;">Quote History</h2>
+                {% for q in quotes %}
+                    <div class="summary-row">
+                        <div>
+                            <strong>Quote v{{ q.version }}</strong> — &#8377;{{ q.total }}
+                            <div class="help-text" style="margin: 0;">
+                                {{ q.get_decision_display }} &middot; Issued {{ q.created_at|date:"d M Y, H:i" }}
+                            </div>
+                        </div>
+                        <span class="status-pill">{{ q.get_decision_display }}</span>
+                    </div>
+                {% endfor %}
+            </section>
+        {% endif %}
+    </div>
+
+    <aside class="prep-items">
+        <section class="card">
+            <h2 style="margin-top: 0;">Delivery Address Snapshot</h2>
+            <p style="margin: 0;">
+                <strong>{{ order.shipping_recipient_name }}</strong><br>
+                {{ order.shipping_address_line_1 }}<br>
+                {% if order.shipping_address_line_2 %}{{ order.shipping_address_line_2 }}<br>{% endif %}
+                {% if order.shipping_landmark %}Landmark: {{ order.shipping_landmark }}<br>{% endif %}
+                {{ order.shipping_city }}, {{ order.shipping_state }} — {{ order.shipping_postal_code }}<br>
+                {{ order.shipping_country }}
+            </p>
+            {% if order.customer_note %}
+                <div class="notice-box">
+                    <strong>Your note:</strong> {{ order.customer_note }}
+                </div>
+            {% endif %}
+        </section>
+
+        <section class="card">
+            <h2 style="margin-top: 0;">Status Timeline</h2>
+            <ul class="timeline-list">
+                {% for entry in status_history %}
+                    <li class="timeline-item">
+                        <strong>{{ entry.new_status|capfirst }}</strong>
+                        <div class="help-text" style="margin: 0.15rem 0 0;">
+                            {{ entry.created_at|date:"d M Y, H:i" }}
+                            {% if entry.note %} — {{ entry.note }}{% endif %}
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    </aside>
+</div>
+{% endblock %}

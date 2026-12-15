@@ -11,28 +11,36 @@ from apps.accounts.services import ensure_profile
 from apps.catalog.models import ProductOption
 from apps.catalog.services import published_products_queryset
 
-from .forms import CustomisationRequestForm
-from .models import CustomisationRequest, OrderPrepItem
+from .forms import CustomisationRequestForm, OrderSubmissionForm
+from .models import CustomisationRequest, Order, OrderPrepItem, OrderQuote
 from .services import (
     add_to_order_prep,
+    approve_order_quote,
+    expire_quote_if_needed,
     get_order_prep_summary,
+    reject_order_quote,
     remove_order_prep_item,
     submit_customisation_request,
+    submit_order_request,
     update_order_prep_quantity,
 )
 
 
 @login_required
 def order_prep_list_view(request: HttpRequest) -> HttpResponse:
-    """Display the authenticated customer's order preparation bag."""
+    """Display the authenticated customer's order preparation bag and submission form."""
     profile = ensure_profile(request.user)
     items, estimated_subtotal = get_order_prep_summary(profile)
+    submission_form = OrderSubmissionForm(profile=profile)
+    has_addresses = submission_form.fields["address"].queryset.exists()
     return render(
         request,
         "orders/prep_list.html",
         {
             "items": items,
             "estimated_subtotal": estimated_subtotal,
+            "submission_form": submission_form,
+            "has_addresses": has_addresses,
         },
     )
 
@@ -187,3 +195,112 @@ def customisation_attachment_view(request: HttpRequest, request_id: int) -> Http
         customisation.reference_image.open("rb"),
         content_type=content_type or "application/octet-stream",
     )
+
+
+@login_required
+@require_POST
+def order_submit_view(request: HttpRequest) -> HttpResponse:
+    """Submit the customer's prepared bag as a formal order request awaiting creator quote."""
+    profile = ensure_profile(request.user)
+    form = OrderSubmissionForm(request.POST, profile=profile)
+    if not form.is_valid():
+        messages.error(request, "Please select a valid India delivery address before submitting.")
+        return redirect("orders:prep_list")
+
+    customisation_ids = []
+    if "customisations" in form.cleaned_data and form.cleaned_data["customisations"]:
+        customisation_ids = [c.pk for c in form.cleaned_data["customisations"]]
+
+    try:
+        order = submit_order_request(
+            profile=profile,
+            address=form.cleaned_data["address"],
+            customer_note=form.cleaned_data.get("customer_note", ""),
+            customisation_ids=customisation_ids,
+        )
+    except ValidationError as exc:
+        messages.error(request, exc.messages[0])
+        return redirect("orders:prep_list")
+
+    messages.success(
+        request,
+        f"Order request {order.order_reference} submitted! The creator will review it and send your final quote including shipping.",
+    )
+    return redirect("orders:order_detail", order_reference=order.order_reference)
+
+
+@login_required
+def order_list_view(request: HttpRequest) -> HttpResponse:
+    """Display the authenticated customer's own order history."""
+    profile = ensure_profile(request.user)
+    orders = list(
+        Order.objects.filter(customer=profile).prefetch_related("items", "quotes")
+    )
+    return render(request, "orders/order_list.html", {"orders": orders})
+
+
+@login_required
+def order_detail_view(request: HttpRequest, order_reference: str) -> HttpResponse:
+    """Display order details, active quote breakdown, quote history, and status timeline (owner-scoped)."""
+    profile = ensure_profile(request.user)
+    order = get_object_or_404(
+        Order.objects.prefetch_related(
+            "items",
+            "quotes",
+            "status_history",
+            "customisation_requests",
+        ),
+        order_reference=order_reference,
+        customer=profile,
+    )
+    active_quote = order.active_quote
+    if active_quote and expire_quote_if_needed(active_quote):
+        order.refresh_from_db()
+        active_quote = order.active_quote
+
+    return render(
+        request,
+        "orders/order_detail.html",
+        {
+            "order": order,
+            "active_quote": active_quote,
+            "quotes": list(order.quotes.all()),
+            "status_history": list(order.status_history.all()),
+        },
+    )
+
+
+@login_required
+@require_POST
+def quote_approve_view(request: HttpRequest, order_reference: str, quote_id: int) -> HttpResponse:
+    profile = ensure_profile(request.user)
+    order = get_object_or_404(Order, order_reference=order_reference, customer=profile)
+    get_object_or_404(OrderQuote, pk=quote_id, order=order)
+    try:
+        quote = approve_order_quote(profile=profile, order=order, quote_id=quote_id)
+    except ValidationError as exc:
+        messages.error(request, exc.messages[0])
+    else:
+        messages.success(
+            request,
+            f"Quote v{quote.version} (INR {quote.total}) approved. Payment is now due (payment instructions will be enabled in M9).",
+        )
+    return redirect("orders:order_detail", order_reference=order.order_reference)
+
+
+@login_required
+@require_POST
+def quote_reject_view(request: HttpRequest, order_reference: str, quote_id: int) -> HttpResponse:
+    profile = ensure_profile(request.user)
+    order = get_object_or_404(Order, order_reference=order_reference, customer=profile)
+    get_object_or_404(OrderQuote, pk=quote_id, order=order)
+    try:
+        quote = reject_order_quote(profile=profile, order=order, quote_id=quote_id)
+    except ValidationError as exc:
+        messages.error(request, exc.messages[0])
+    else:
+        messages.info(
+            request,
+            f"Quote v{quote.version} rejected and reserved stock has been released.",
+        )
+    return redirect("orders:order_detail", order_reference=order.order_reference)

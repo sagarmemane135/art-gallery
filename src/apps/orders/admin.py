@@ -1,10 +1,23 @@
-from django.contrib import admin
-from django.urls import reverse
+from decimal import Decimal
+
+from django.contrib import admin, messages
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import path, reverse
 from django.utils import timezone
 from django.utils.html import format_html
-from unfold.admin import ModelAdmin
+from unfold.admin import ModelAdmin, StackedInline
 
-from .models import CustomisationRequest, OrderPrepItem
+from .forms import IssueQuoteForm
+from .models import (
+    CustomisationRequest,
+    Order,
+    OrderItem,
+    OrderPrepItem,
+    OrderQuote,
+    OrderStatusHistory,
+)
+from .services import expire_quote_if_needed, issue_order_quote
 
 
 @admin.register(OrderPrepItem)
@@ -12,6 +25,220 @@ class OrderPrepItemAdmin(ModelAdmin):
     list_display = ("customer", "product", "option", "quantity", "updated_at")
     search_fields = ("customer__user__email", "product__name")
     readonly_fields = ("created_at", "updated_at")
+
+
+class OrderItemInline(StackedInline):
+    model = OrderItem
+    extra = 0
+    can_delete = False
+    readonly_fields = (
+        "product_name_snapshot",
+        "option_snapshot",
+        "unit_price_snapshot",
+        "quantity",
+        "line_total_snapshot",
+    )
+    fields = readonly_fields
+
+    def has_add_permission(self, request, obj=None) -> bool:
+        return False
+
+
+class OrderQuoteInline(StackedInline):
+    model = OrderQuote
+    extra = 0
+    can_delete = False
+    readonly_fields = (
+        "version",
+        "items_subtotal",
+        "shipping_amount",
+        "extra_charges_amount",
+        "total",
+        "notes",
+        "expires_at",
+        "is_active",
+        "decision",
+        "decided_at",
+        "created_by",
+        "created_at",
+    )
+    fields = readonly_fields
+
+    def has_add_permission(self, request, obj=None) -> bool:
+        return False
+
+
+class OrderStatusHistoryInline(StackedInline):
+    model = OrderStatusHistory
+    extra = 0
+    can_delete = False
+    readonly_fields = ("old_status", "new_status", "note", "changed_by", "created_at")
+    fields = readonly_fields
+
+    def has_add_permission(self, request, obj=None) -> bool:
+        return False
+
+
+@admin.register(Order)
+class OrderAdmin(ModelAdmin):
+    list_display = (
+        "order_reference",
+        "customer",
+        "status",
+        "items_subtotal_snapshot",
+        "shipping_amount",
+        "grand_total",
+        "stock_reserved",
+        "issue_quote_link",
+        "created_at",
+    )
+    list_filter = ("status", "stock_reserved", "created_at")
+    search_fields = (
+        "order_reference",
+        "customer__user__email",
+        "shipping_recipient_name",
+        "shipping_city",
+        "shipping_postal_code",
+    )
+    readonly_fields = (
+        "order_reference",
+        "customer",
+        "status",
+        "issue_quote_link",
+        "shipping_recipient_name",
+        "shipping_address_line_1",
+        "shipping_address_line_2",
+        "shipping_landmark",
+        "shipping_city",
+        "shipping_state",
+        "shipping_postal_code",
+        "shipping_country",
+        "customer_note",
+        "currency",
+        "items_subtotal_snapshot",
+        "shipping_amount",
+        "extra_charges_amount",
+        "grand_total",
+        "stock_reserved",
+        "created_at",
+        "updated_at",
+    )
+    fieldsets = (
+        ("Order Summary", {"fields": ("order_reference", "customer", "status", "issue_quote_link", "stock_reserved")}),
+        (
+            "Delivery Address Snapshot",
+            {
+                "fields": (
+                    "shipping_recipient_name",
+                    "shipping_address_line_1",
+                    "shipping_address_line_2",
+                    "shipping_landmark",
+                    "shipping_city",
+                    "shipping_state",
+                    "shipping_postal_code",
+                    "shipping_country",
+                )
+            },
+        ),
+        (
+            "Totals & Notes",
+            {
+                "fields": (
+                    "currency",
+                    "items_subtotal_snapshot",
+                    "shipping_amount",
+                    "extra_charges_amount",
+                    "grand_total",
+                    "customer_note",
+                )
+            },
+        ),
+        ("Timestamps", {"fields": ("created_at", "updated_at")}),
+    )
+    inlines = [OrderItemInline, OrderQuoteInline, OrderStatusHistoryInline]
+
+    def has_add_permission(self, request) -> bool:
+        return False
+
+    def has_delete_permission(self, request, obj=None) -> bool:
+        return False
+
+    def get_urls(self):
+        urls = super().get_urls()
+        custom = [
+            path(
+                "<int:order_id>/issue-quote/",
+                self.admin_site.admin_view(self.issue_quote_view),
+                name="orders_order_issue_quote",
+            ),
+        ]
+        return custom + urls
+
+    @admin.display(description="Final Quote")
+    def issue_quote_link(self, obj: Order) -> str:
+        if not obj.pk:
+            return "-"
+        allowed = {
+            Order.Status.SUBMITTED_PENDING_REVIEW,
+            Order.Status.AWAITING_CUSTOMER_QUOTE_DECISION,
+            Order.Status.QUOTE_REJECTED,
+        }
+        if obj.status not in allowed:
+            return "Locked"
+        url = reverse("admin:orders_order_issue_quote", args=[obj.pk])
+        label = "Revise quote" if obj.quotes.exists() else "Issue quote"
+        return format_html('<a href="{}" style="font-weight:600;">{}</a>', url, label)
+
+    def issue_quote_view(self, request, order_id: int):
+        order = get_object_or_404(Order.objects.select_related("customer__user"), pk=order_id)
+        if not self.has_change_permission(request, order):
+            raise PermissionDenied
+
+        active_quote = order.active_quote
+        if active_quote:
+            expire_quote_if_needed(active_quote)
+            order.refresh_from_db()
+
+        if request.method == "POST":
+            form = IssueQuoteForm(request.POST)
+            if form.is_valid():
+                try:
+                    quote = issue_order_quote(
+                        order=order,
+                        shipping_amount=form.cleaned_data["shipping_amount"],
+                        extra_charges_amount=form.cleaned_data.get("extra_charges_amount")
+                        or Decimal("0.00"),
+                        notes=form.cleaned_data.get("notes", ""),
+                        validity_hours=form.cleaned_data["validity_hours"],
+                        actor=request.user,
+                    )
+                except ValidationError as exc:
+                    form.add_error(None, exc.messages[0])
+                else:
+                    self.message_user(
+                        request,
+                        f"Issued final quote v{quote.version} (INR {quote.total}) for {order.order_reference}.",
+                        level=messages.SUCCESS,
+                    )
+                    return redirect("admin:orders_order_change", order.pk)
+        else:
+            form = IssueQuoteForm(
+                initial={
+                    "shipping_amount": order.shipping_amount,
+                    "extra_charges_amount": order.extra_charges_amount,
+                    "validity_hours": 72,
+                }
+            )
+
+        context = {
+            **self.admin_site.each_context(request),
+            "title": f"Issue Final Quote — {order.order_reference}",
+            "order": order,
+            "items": order.items.all(),
+            "form": form,
+            "opts": self.model._meta,
+        }
+        return render(request, "admin/orders/issue_quote.html", context)
 
 
 @admin.register(CustomisationRequest)

@@ -200,6 +200,10 @@ UNFOLD = {
                 "title": "Orders",
                 "items": [
                     {
+                        "title": "Orders & Quotes",
+                        "link": reverse_lazy("admin:orders_order_changelist"),
+                    },
+                    {
                         "title": "Customisation Requests",
                         "link": reverse_lazy("admin:orders_customisationrequest_changelist"),
                     },

@@ -1,0 +1,64 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+<div style="max-width: 720px; margin: 0 auto;">
+    <h1 style="font-size: 1.4rem; font-weight: 700; margin-bottom: 0.75rem;">
+        Issue Final Quote — {{ order.order_reference }}
+    </h1>
+    <p style="margin-bottom: 1rem;">
+        <strong>Customer:</strong> {{ order.customer.user.email }}<br>
+        <strong>Deliver to:</strong> {{ order.shipping_recipient_name }}, {{ order.shipping_city }}, {{ order.shipping_state }} — {{ order.shipping_postal_code }}<br>
+        <strong>Items Subtotal:</strong> INR {{ order.items_subtotal_snapshot }}
+    </p>
+
+    <div style="margin-bottom: 1.25rem; padding: 1rem; border: 1px solid #d1d5db; border-radius: 8px;">
+        <strong>Order Items:</strong>
+        <ul style="margin: 0.5rem 0 0 1.25rem;">
+            {% for item in items %}
+                <li>
+                    {{ item.product_name_snapshot }}
+                    {% if item.option_snapshot %} ({{ item.option_snapshot }}){% endif %}
+                    &times; {{ item.quantity }} — INR {{ item.line_total_snapshot }}
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <form method="post" novalidate style="display: flex; flex-direction: column; gap: 1rem;">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div style="padding: 0.75rem; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; border-radius: 8px;">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        {% for field in form %}
+            <div style="display: flex; flex-direction: column; gap: 0.35rem;">
+                <label for="{{ field.id_for_label }}" style="font-weight: 600;">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}
+                    <small style="color: #6b7280;">{{ field.help_text }}</small>
+                {% endif %}
+                {% if field.errors %}
+                    <div style="color: #991b1b;">{{ field.errors }}</div>
+                {% endif %}
+            </div>
+        {% endfor %}
+
+        <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem;">
+            <button
+                type="submit"
+                style="padding: 0.65rem 1.25rem; background: #15803d; color: #ffffff; border: none; border-radius: 8px; font-weight: 600; cursor: pointer;"
+            >
+                Issue Final Quote &amp; Reserve Stock
+            </button>
+            <a
+                href="{% url 'admin:orders_order_change' order.pk %}"
+                style="padding: 0.65rem 1.25rem; border: 1px solid #d1d5db; border-radius: 8px; text-decoration: none;"
+            >
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

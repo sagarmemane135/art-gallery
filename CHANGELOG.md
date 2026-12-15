@@ -3,6 +3,8 @@
 All notable project changes should be recorded here.
 
 ## Unreleased
+- **M8 (Orders & Quote Lifecycle):** Implemented `Order`, `OrderItem`, `OrderQuote`, and `OrderStatusHistory` with immutable delivery-address & item snapshots, transactional order submission, Unfold creator `Issue Final Quote` workflow (shipping + optional charges + adjustable 72h expiry per `D-033` + stock reservation/release per `D-030`), customer order history/detail & quote approve/reject views, and M8 integration tests.
+- Recorded `D-033` (72-hour default quote expiry, adjustable per quote by creator, releasing reserved stock on expiry/rejection while preserving immutable quote versions).
 - **M7 (Customisation Requests):** Added `CustomisationRequest` model, Pillow-validated/EXIF-stripped optional reference image upload (max 5 MB, JPEG/PNG/WebP per `D-032`), strictly owner/staff-only attachment endpoint, customer customisation submission/tracking UI, Django Unfold creator review admin with `reviewed_by`/`reviewed_at` tracking, and M7 integration tests.
 - Recorded `D-032` (customisation requests allow an optional Pillow-validated JPEG/PNG/WebP reference image up to 5 MB with EXIF stripping and owner/admin-only access).
 - **M6 (Wishlist & Order Preparation):** Added `apps.wishlist` (browser-local guest wishlist, authenticated `WishlistItem`, HTMX toggle, and auto-merge on sign-in per `D-031`) and `apps.orders` (`OrderPrepItem` order preparation bag strictly gated behind customer login with server-side stock validation across options and owner-scoped IDOR checks); updated artwork detail & header navigation; added M6 integration tests.

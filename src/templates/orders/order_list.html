@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}My Orders — Art Gallery{% endblock %}
+
+{% block content %}
+<section class="gallery-header">
+    <p class="eyebrow">Order History</p>
+    <h1>My Orders &amp; Quotes</h1>
+    <p class="lead">
+        Track submitted order requests, review seller-confirmed final quotes, and monitor order status updates.
+    </p>
+</section>
+
+<section class="store-section">
+    {% if orders %}
+        <div class="prep-items">
+            {% for order in orders %}
+                <article class="card prep-item-card">
+                    <div class="section-header" style="margin-bottom: 0;">
+                        <div>
+                            <p class="artwork-category">{{ order.created_at|date:"d M Y" }}</p>
+                            <h2 class="prep-item-title">
+                                <a href="{% url 'orders:order_detail' order.order_reference %}">{{ order.order_reference }}</a>
+                            </h2>
+                        </div>
+                        <span class="status-pill status-{{ order.status }}">{{ order.get_status_display }}</span>
+                    </div>
+                    <p class="help-text" style="margin: 0;">
+                        {{ order.items.count }} item{{ order.items.count|pluralize }} &middot;
+                        Deliver to {{ order.shipping_city }}, {{ order.shipping_state }} &middot;
+                        Total: <strong>&#8377;{{ order.grand_total }}</strong>
+                    </p>
+                    <div class="actions-row">
+                        <a href="{% url 'orders:order_detail' order.order_reference %}" class="btn btn-secondary">View Order &amp; Quote</a>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card">
+            <p>You have not submitted any order requests yet.</p>
+            <a href="{% url 'catalog:gallery_list' %}" class="btn btn-primary">Explore Gallery</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

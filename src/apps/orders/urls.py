@@ -5,6 +5,8 @@ from . import views
 app_name = "orders"
 
 urlpatterns = [
+    path("", views.order_list_view, name="order_list"),
+    path("submit/", views.order_submit_view, name="order_submit"),
     path("prepare/", views.order_prep_list_view, name="prep_list"),
     path("prepare/add/", views.order_prep_add_view, name="prep_add"),
     path("prepare/<int:item_id>/update/", views.order_prep_update_view, name="prep_update"),
@@ -16,5 +18,16 @@ urlpatterns = [
         "customisations/<int:request_id>/attachment/",
         views.customisation_attachment_view,
         name="customisation_attachment",
+    ),
+    path("<str:order_reference>/", views.order_detail_view, name="order_detail"),
+    path(
+        "<str:order_reference>/quotes/<int:quote_id>/approve/",
+        views.quote_approve_view,
+        name="quote_approve",
+    ),
+    path(
+        "<str:order_reference>/quotes/<int:quote_id>/reject/",
+        views.quote_reject_view,
+        name="quote_reject",
     ),
 ]

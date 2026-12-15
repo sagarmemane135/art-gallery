@@ -9,10 +9,10 @@ This matrix connects requirements to planned components and tests. Update file p
 | FR-020 to FR-024 | wishlist/orders/inventory (`src/apps/wishlist/`, `src/apps/orders/`) | `tests/integration/test_m6_wishlist_and_prep.py` — guest local wishlist + auto-merge on sign-in (`D-031`), authenticated DB wishlist, login gate on order prep, cross-item stock validation, and IDOR checks | Implemented (M6; pending acceptance) |
 | FR-030 to FR-037 | catalog/inventory (`src/apps/catalog/`, `src/apps/inventory/`) | `tests/unit/test_catalog.py`, `tests/unit/test_media_and_inventory.py`, `tests/integration/test_m3_catalog_admin.py`, `tests/integration/test_m4_images_inventory_admin.py` — CRUD, Pillow image validation/EXIF stripping, mobile `accept="image/*"`, no video uploads, frame options, and quantity-based stock implemented | Implemented (M3–M4; pending acceptance) |
 | FR-040 to FR-043 | orders/customisation (`src/apps/orders/`) | `tests/integration/test_m7_customisations.py` — customisation submission (text + Pillow-validated optional reference image, EXIF stripped), protected owner/staff attachment access, non-customisable guard, creator review in Unfold admin | Implemented (M7; pending acceptance) |
-| FR-050 to FR-059 | orders/quotes | quote calculation, versioning, approval, snapshot tests | Not started |
+| FR-050 to FR-059 | orders/quotes (`src/apps/orders/`) | `tests/integration/test_m8_orders_and_quotes.py` — order submission, immutable address/item snapshots, versioned creator quotes (`v1`, `v2`, ...), adjustable 72h expiry (`D-033`), stock reservation/release (`D-030`), customer approve/reject, and IDOR checks | Implemented (M8; pending acceptance) |
 | FR-060 to FR-065 | shipping/orders | shipping inclusion and quote breakdown tests | Not started |
 | FR-070 to FR-077 | payments | payment instruction permissions, manual verification tests | Not started |
-| FR-080 to FR-084 | orders/support | status history and WhatsApp support-link tests | Not started |
+| FR-080 to FR-084 | orders/support (`src/apps/orders/`) | `tests/integration/test_m8_orders_and_quotes.py` — FR-080/FR-081 status history implemented in M8; FR-082 WhatsApp support link in M11–M12 | In progress (M8) |
 | FR-090 to FR-093 | notifications | provider adapter tests and failure handling | Not started |
 | FR-100 to FR-107 | admin/settings/analytics (`src/config/settings/base.py`, `src/config/urls.py`) | `tests/integration/test_m1_foundation.py` (`test_admin_login_renders_with_unfold`, `test_admin_requires_authentication`) — FR-100 baseline implemented; FR-101 to FR-107 pending | In progress (M1) |
 | FR-110 to FR-112 | architecture/access | confirm Phase 1 excludes seller portal and marketplace logic | Not started |
@@ -25,7 +25,7 @@ This matrix connects requirements to planned components and tests. Update file p
 | NFR-007 | all UI | accessibility checks | Not started |
 | NFR-008 | infrastructure (`src/config/settings/`, `.env.example`) | `tests/integration/test_m1_foundation.py` (`test_sqlite_and_local_media_configured`, `ProductionSettingsSecurityTests`) — env-driven portable config | In progress (M1) |
 | NFR-009 | admin operations (`src/apps/catalog/`, `src/apps/inventory/`) | `tests/unit/test_catalog.py`, `tests/unit/test_media_and_inventory.py`, `tests/integration/test_m3_catalog_admin.py`, `tests/integration/test_m4_images_inventory_admin.py` — price & stock movement audit logs implemented; quote/payment/tax audit logs in M8–M10 | In progress (M4) |
-| NFR-010 | orders/inventory | snapshot and concurrency tests | Not started |
+| NFR-010 | orders/inventory (`src/apps/orders/`, `src/apps/inventory/`) | `tests/integration/test_m8_orders_and_quotes.py`, `tests/unit/test_media_and_inventory.py` — immutable order/item/quote snapshots and transactional stock reservation/release | Implemented (M4, M8) |
 
 ## Completion rule
 A requirement is complete only when:

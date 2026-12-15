@@ -65,10 +65,32 @@
                     <span>Shipping (India)</span>
                     <span>Confirmed by creator</span>
                 </div>
-                <div class="notice-box">
-                    <strong>Next steps (upcoming milestones):</strong> Customisation requests, delivery address selection, and creator quote submission will be enabled in M7–M8. Stock is reserved when the creator issues your final quote.
-                </div>
-                <a href="{% url 'catalog:gallery_list' %}" class="btn btn-secondary" style="width: 100%; margin-top: 1rem;">Continue Browsing</a>
+
+                {% if has_addresses %}
+                    <form method="post" action="{% url 'orders:order_submit' %}" style="margin-top: 1rem;">
+                        {% csrf_token %}
+                        {% for field in submission_form %}
+                            <div class="form-group">
+                                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.errors %}
+                                    <ul class="field-errors">{{ field.errors }}</ul>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">Submit Order Request</button>
+                    </form>
+                {% else %}
+                    <div class="notice-box">
+                        <strong>Delivery address required:</strong> Please save an India delivery address before submitting your order request.
+                    </div>
+                    <a href="{% url 'accounts:address_create' %}" class="btn btn-primary" style="width: 100%; margin-top: 0.75rem;">Add Delivery Address</a>
+                {% endif %}
+
+                <p class="help-text" style="margin-top: 0.85rem;">
+                    Submitting an order request does not charge you. The creator will confirm shipping and send a final quote for your approval before payment.
+                </p>
+                <a href="{% url 'catalog:gallery_list' %}" class="btn btn-secondary" style="width: 100%; margin-top: 0.5rem;">Continue Browsing</a>
             </aside>
         </div>
     {% else %}

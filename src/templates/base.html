@@ -43,6 +43,7 @@
                 <a href="{% url 'wishlist:detail' %}">Wishlist</a>
                 {% if user.is_authenticated %}
                     <a href="{% url 'orders:prep_list' %}">Order Bag</a>
+                    <a href="{% url 'orders:order_list' %}">Orders</a>
                     <a href="{% url 'orders:customisation_list' %}">Customisations</a>
                     <a href="{% url 'accounts:profile' %}">Profile</a>
                     <a href="{% url 'accounts:address_list' %}">Addresses</a>
