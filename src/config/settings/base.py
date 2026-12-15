@@ -28,6 +28,8 @@ INSTALLED_APPS = [
     "apps.accounts",
     "apps.catalog",
     "apps.inventory",
+    "apps.wishlist",
+    "apps.orders",
 ]
 
 MIDDLEWARE = [
@@ -201,6 +203,14 @@ UNFOLD = {
                     {
                         "title": "Delivery Addresses",
                         "link": reverse_lazy("admin:accounts_customeraddress_changelist"),
+                    },
+                    {
+                        "title": "Wishlists",
+                        "link": reverse_lazy("admin:wishlist_wishlistitem_changelist"),
+                    },
+                    {
+                        "title": "Order Prep Bags",
+                        "link": reverse_lazy("admin:orders_orderprepitem_changelist"),
                     },
                 ],
             },

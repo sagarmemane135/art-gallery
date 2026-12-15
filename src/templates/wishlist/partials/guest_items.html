@@ -1,0 +1,19 @@
+{% if products %}
+    <div class="artwork-grid">
+        {% for product in products %}
+            <div class="wishlist-item-wrap" data-product-id="{{ product.pk }}">
+                {% include "catalog/partials/product_card.html" with product=product %}
+                <button
+                    type="button"
+                    class="btn btn-secondary wishlist-remove-btn"
+                    @click="removeGuestItem({{ product.pk }})"
+                >Remove from local wishlist</button>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card">
+        <p>Your local wishlist is currently empty.</p>
+        <a href="{% url 'catalog:gallery_list' %}" class="btn btn-primary">Explore Gallery</a>
+    </div>
+{% endif %}

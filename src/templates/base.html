@@ -40,7 +40,9 @@
             >
                 <a href="{% url 'core:home' %}">Home</a>
                 <a href="{% url 'catalog:gallery_list' %}">Gallery</a>
+                <a href="{% url 'wishlist:detail' %}">Wishlist</a>
                 {% if user.is_authenticated %}
+                    <a href="{% url 'orders:prep_list' %}">Order Bag</a>
                     <a href="{% url 'accounts:profile' %}">Profile</a>
                     <a href="{% url 'accounts:address_list' %}">Addresses</a>
                     <form method="post" action="{% url 'accounts:logout' %}" class="inline-form nav-logout-form">
@@ -71,6 +73,32 @@
             <p>Creator-led Art Gallery &middot; India</p>
         </div>
     </footer>
+    {% if user.is_authenticated %}
+    <script>
+        (function () {
+            const KEY = "art_gallery_guest_wishlist";
+            try {
+                const raw = localStorage.getItem(KEY);
+                if (!raw) return;
+                const ids = JSON.parse(raw);
+                if (!Array.isArray(ids) || ids.length === 0) {
+                    localStorage.removeItem(KEY);
+                    return;
+                }
+                fetch("{% url 'wishlist:merge' %}", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": "{{ csrf_token }}"
+                    },
+                    body: JSON.stringify({ product_ids: ids })
+                }).then(function (resp) {
+                    if (resp.ok) localStorage.removeItem(KEY);
+                }).catch(function () {});
+            } catch (e) {}
+        })();
+    </script>
+    {% endif %}
     {% block extra_scripts %}{% endblock %}
 </body>
 </html>

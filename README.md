@@ -3,7 +3,7 @@
 Documentation-first Django e-commerce project for a creator-led art gallery.
 
 ## Current stage
-Milestone **M5** (Mobile-first public storefront, designed homepage, HTMX-enhanced gallery filtering/search/sorting, and artwork detail pages with Alpine.js image & frame-option preview) is implemented and ready for owner acceptance before starting M6.
+Milestone **M6** (Guest browser-local wishlist with auto-merge on sign-in, authenticated account wishlist, and login-gated order request preparation with server-side stock validation) is implemented and ready for owner acceptance before starting M7.
 
 ## Local setup
 1. Create and activate the virtual environment (Python 3.12+):

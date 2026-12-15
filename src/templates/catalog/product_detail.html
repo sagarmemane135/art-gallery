@@ -44,7 +44,7 @@
 
     <div
         class="product-info-panel card"
-        x-data="{ basePrice: {{ product.base_price }}, adjustment: 0, selectedLabel: 'Base artwork (no add-on)' }"
+        x-data="{ basePrice: {{ product.base_price }}, adjustment: 0, selectedLabel: 'Base artwork (no add-on)', selectedOptionId: '' }"
     >
         <p class="eyebrow">{{ product.category.name }}</p>
         <h1>{{ product.name }}</h1>
@@ -79,7 +79,7 @@
                         name="option_preview"
                         value=""
                         checked
-                        @change="adjustment = 0; selectedLabel = 'Base artwork (no add-on)'"
+                        @change="adjustment = 0; selectedLabel = 'Base artwork (no add-on)'; selectedOptionId = ''"
                     >
                     <span>No add-on (base artwork only)</span>
                     <span class="option-delta">+&#8377;0.00</span>
@@ -90,7 +90,7 @@
                             type="radio"
                             name="option_preview"
                             value="{{ opt.pk }}"
-                            @change="adjustment = {{ opt.price_adjustment }}; selectedLabel = '{{ opt.label|escapejs }}: {{ opt.value|escapejs }}'"
+                            @change="adjustment = {{ opt.price_adjustment }}; selectedLabel = '{{ opt.label|escapejs }}: {{ opt.value|escapejs }}'; selectedOptionId = '{{ opt.pk }}'"
                         >
                         <span>{{ opt.label }}: {{ opt.value }}</span>
                         <span class="option-delta">+&#8377;{{ opt.price_adjustment }}</span>
@@ -98,6 +98,73 @@
                 {% endfor %}
             </fieldset>
         {% endif %}
+
+        <div class="product-actions-panel">
+            {% if sellable_quantity > 0 %}
+                {% if user.is_authenticated %}
+                    <form method="post" action="{% url 'orders:prep_add' %}" class="order-prep-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="product_id" value="{{ product.pk }}">
+                        <input type="hidden" name="option_id" :value="selectedOptionId">
+                        <div class="qty-row">
+                            <label for="order-qty">Quantity</label>
+                            <input
+                                id="order-qty"
+                                type="number"
+                                name="quantity"
+                                value="1"
+                                min="1"
+                                max="{{ sellable_quantity }}"
+                                class="qty-input"
+                            >
+                        </div>
+                        <button type="submit" class="btn btn-primary">Add to Order Request</button>
+                    </form>
+                {% else %}
+                    <a
+                        href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}"
+                        class="btn btn-primary"
+                    >Sign in to prepare order request</a>
+                {% endif %}
+            {% else %}
+                <p class="help-text">This artwork is currently out of stock and cannot be added to an order request.</p>
+            {% endif %}
+
+            {% if user.is_authenticated %}
+                {% include "wishlist/partials/wishlist_button.html" with product=product in_wishlist=in_wishlist %}
+            {% else %}
+                <div
+                    x-data="{
+                        productId: {{ product.pk }},
+                        saved: false,
+                        init() {
+                            try {
+                                const ids = JSON.parse(localStorage.getItem('art_gallery_guest_wishlist') || '[]');
+                                this.saved = Array.isArray(ids) && ids.map(Number).includes(this.productId);
+                            } catch (e) { this.saved = false; }
+                        },
+                        toggle() {
+                            let ids = [];
+                            try {
+                                ids = JSON.parse(localStorage.getItem('art_gallery_guest_wishlist') || '[]');
+                                if (!Array.isArray(ids)) ids = [];
+                            } catch (e) { ids = []; }
+                            ids = ids.map(Number);
+                            if (ids.includes(this.productId)) {
+                                ids = ids.filter(x => x !== this.productId);
+                                this.saved = false;
+                            } else {
+                                ids.push(this.productId);
+                                this.saved = true;
+                            }
+                            localStorage.setItem('art_gallery_guest_wishlist', JSON.stringify(ids));
+                        }
+                    }"
+                >
+                    <button type="button" class="btn btn-secondary" @click="toggle()" x-text="saved ? 'Saved in Wishlist' : 'Save to Wishlist'">Save to Wishlist</button>
+                </div>
+            {% endif %}
+        </div>
 
         {% if product.is_customisable %}
             <div class="notice-box">

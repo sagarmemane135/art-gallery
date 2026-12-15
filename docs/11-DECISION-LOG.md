@@ -36,6 +36,7 @@ This log separates user-confirmed business decisions from technical recommendati
 | D-028 | Support optional phone number and optional WhatsApp number on `CustomerProfile` | Approved |
 | D-029 | Products use `base_price` with optional creator-defined options/variants (e.g., framing) priced as a `price_adjustment` on top of `base_price`; no size variants; products may have zero options (`U-010`) | Approved |
 | D-030 | Stock policy (U-004): track `available_quantity` and `reserved_quantity` per `Product`; reserve stock when creator issues a final quote, deduct permanently upon manual payment verification, and release reservation if quote is rejected or expires | Approved |
+| D-031 | Guest browser-local wishlist automatically merges valid published items into the customer's account wishlist upon sign-in (U-012) | Approved |
 
 ## B. Technical recommendations, not yet owner-approved
 
@@ -57,7 +58,6 @@ This log separates user-confirmed business decisions from technical recommendati
 | U-007 | Email provider and verification/reset flow | Account security and notifications |
 | U-008 | Whether WhatsApp means click-to-chat only, automated notifications, or both | Provider, credentials, cost, templates |
 | U-009 | Customisation attachment types, limits, and retention | Upload/security design |
-| U-012 | Guest wishlist merge after registration | User experience and storage |
 
 ## D. Questionnaire references needing source-text recovery
 Earlier answers included `Q1 = a,b,c` and `Q6 = D`, but the exact question wording and option labels are not present in the recovered decision notes. Their meaning must not be guessed. The owner can supply the original question text later; until then, no requirement should be derived from those letters.
@@ -125,6 +125,15 @@ Earlier answers included `Q1 = a,b,c` and `Q6 = D`, but the exact question wordi
 - **Decision:** Approved Option A. `InventoryItem` tracks `available_quantity` and `reserved_quantity` per `Product`. Available-for-sale quantity is `available_quantity - reserved_quantity`. Stock is reserved when the creator issues a final quote, permanently deducted when payment is manually verified, and released if a quote is rejected or expires. All movements are transactional and logged in `StockMovement`.
 - **Decision owner:** Project Owner
 - **Impacted documents/requirements:** `03-DATABASE-DESIGN.md`, `04-BUSINESS-WORKFLOWS.md`, `FR-024`, `FR-035`, `FR-036`, `NFR-005`, `NFR-009`, `NFR-010`
+- **Status:** Approved
+
+### D-031: Guest Wishlist Merge on Sign-In
+- **Date:** 2026-12-15
+- **Context/problem:** Needed to define guest-to-account wishlist transition behaviour for Milestone M6 (`U-012`, `FR-020`, `FR-021`).
+- **Options considered:** Auto-merge guest local wishlist into account wishlist on sign-in vs. keep separate.
+- **Decision:** Auto-merge valid published product IDs from the guest's browser-local wishlist into their authenticated `WishlistItem` records after sign-in, then clear the local list. Wishlist items never reserve stock.
+- **Decision owner:** Project Owner (approved M6)
+- **Impacted documents/requirements:** `04-BUSINESS-WORKFLOWS.md`, `FR-020`, `FR-021`
 - **Status:** Approved
 
 ## F. Change control

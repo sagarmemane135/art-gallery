@@ -1,0 +1,15 @@
+<form
+    id="wishlist-toggle-{{ product.pk }}"
+    method="post"
+    action="{% url 'wishlist:toggle' product.pk %}"
+    hx-post="{% url 'wishlist:toggle' product.pk %}"
+    hx-target="#wishlist-toggle-{{ product.pk }}"
+    hx-swap="outerHTML"
+    class="inline-form"
+>
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.path }}">
+    <button type="submit" class="btn btn-secondary">
+        {% if in_wishlist %}Saved in Wishlist{% else %}Save to Wishlist{% endif %}
+    </button>
+</form>

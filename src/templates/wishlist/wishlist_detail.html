@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Wishlist — Art Gallery{% endblock %}
+
+{% block content %}
+<section class="gallery-header">
+    <p class="eyebrow">Saved Artworks</p>
+    <h1>My Wishlist</h1>
+    {% if is_guest %}
+        <p class="lead">
+            Saved locally in this browser. Wishlist items do not reserve stock; sign in or register
+            to merge your wishlist and prepare an order request.
+        </p>
+    {% else %}
+        <p class="lead">
+            Your saved artworks. Wishlist items do not reserve stock until a creator quote is issued.
+        </p>
+    {% endif %}
+</section>
+
+{% if is_guest %}
+    <section
+        class="store-section"
+        x-data="{
+            html: '',
+            loading: true,
+            getIds() {
+                try {
+                    const parsed = JSON.parse(localStorage.getItem('art_gallery_guest_wishlist') || '[]');
+                    return Array.isArray(parsed) ? parsed : [];
+                } catch (e) {
+                    return [];
+                }
+            },
+            loadItems() {
+                const ids = this.getIds();
+                this.loading = true;
+                fetch('{% url 'wishlist:guest_items' %}?ids=' + encodeURIComponent(ids.join(',')))
+                    .then(r => r.text())
+                    .then(t => { this.html = t; this.loading = false; })
+                    .catch(() => { this.loading = false; });
+            },
+            removeGuestItem(id) {
+                const next = this.getIds().filter(x => Number(x) !== Number(id));
+                localStorage.setItem('art_gallery_guest_wishlist', JSON.stringify(next));
+                this.loadItems();
+            }
+        }"
+        x-init="loadItems()"
+    >
+        <div x-show="loading" class="card"><p class="help-text">Loading your saved artworks...</p></div>
+        <div x-show="!loading" x-html="html"></div>
+    </section>
+{% else %}
+    <section class="store-section">
+        {% if products %}
+            <div class="artwork-grid">
+                {% for product in products %}
+                    <div class="wishlist-item-wrap">
+                        {% include "catalog/partials/product_card.html" with product=product %}
+                        <form method="post" action="{% url 'wishlist:toggle' product.pk %}" class="wishlist-remove-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{% url 'wishlist:detail' %}">
+                            <button type="submit" class="btn btn-secondary wishlist-remove-btn">Remove</button>
+                        </form>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="card">
+                <p>You have not saved any artworks yet.</p>
+                <a href="{% url 'catalog:gallery_list' %}" class="btn btn-primary">Explore Gallery</a>
+            </div>
+        {% endif %}
+    </section>
+{% endif %}
+{% endblock %}

@@ -2,6 +2,9 @@ from django.core.paginator import Paginator
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, render
 
+from apps.accounts.services import ensure_profile
+from apps.wishlist.models import WishlistItem
+
 from .models import Category
 from .services import active_categories_queryset, published_products_queryset
 
@@ -49,6 +52,11 @@ def product_detail_view(request: HttpRequest, slug: str) -> HttpResponse:
     if hasattr(product, "inventory") and product.inventory is not None:
         sellable_quantity = product.inventory.sellable_quantity
 
+    in_wishlist = False
+    if request.user.is_authenticated:
+        profile = ensure_profile(request.user)
+        in_wishlist = WishlistItem.objects.filter(customer=profile, product=product).exists()
+
     return render(
         request,
         "catalog/product_detail.html",
@@ -57,5 +65,6 @@ def product_detail_view(request: HttpRequest, slug: str) -> HttpResponse:
             "images": images,
             "options": options,
             "sellable_quantity": sellable_quantity,
+            "in_wishlist": in_wishlist,
         },
     )
