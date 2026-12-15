@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Request Customisation — {{ product.name }} — Art Gallery{% endblock %}
+
+{% block content %}
+<nav aria-label="Breadcrumb" class="breadcrumb">
+    <a href="{% url 'catalog:gallery_list' %}">Gallery</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% url 'catalog:product_detail' product.slug %}">{{ product.name }}</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Customisation Request</span>
+</nav>
+
+<section class="card auth-card" style="max-width: 640px;">
+    <p class="eyebrow">Customisation Request</p>
+    <h1>{{ product.name }}</h1>
+    <p class="help-text">
+        Describe what you would like customised and optionally attach a reference image (JPEG, PNG, or WebP, max 5 MB).
+        Submitting a request does not guarantee acceptance or final price until the creator reviews it.
+    </p>
+
+    <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <ul class="non-field-errors">{{ form.non_field_errors }}</ul>
+        {% endif %}
+
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                    <ul class="field-errors">{{ field.errors }}</ul>
+                {% endif %}
+            </div>
+        {% endfor %}
+
+        <div class="actions-row">
+            <button type="submit" class="btn btn-primary">Submit Customisation Request</button>
+            <a href="{% url 'catalog:product_detail' product.slug %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

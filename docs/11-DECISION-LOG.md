@@ -37,6 +37,7 @@ This log separates user-confirmed business decisions from technical recommendati
 | D-029 | Products use `base_price` with optional creator-defined options/variants (e.g., framing) priced as a `price_adjustment` on top of `base_price`; no size variants; products may have zero options (`U-010`) | Approved |
 | D-030 | Stock policy (U-004): track `available_quantity` and `reserved_quantity` per `Product`; reserve stock when creator issues a final quote, deduct permanently upon manual payment verification, and release reservation if quote is rejected or expires | Approved |
 | D-031 | Guest browser-local wishlist automatically merges valid published items into the customer's account wishlist upon sign-in (U-012) | Approved |
+| D-032 | Customisation requests support an optional customer-uploaded reference image (JPEG/PNG/WebP only, max 5 MB, Pillow content-validated, EXIF-stripped, UUID filename under local media; never served publicly without owner/admin check) (U-009) | Approved |
 
 ## B. Technical recommendations, not yet owner-approved
 
@@ -57,7 +58,6 @@ This log separates user-confirmed business decisions from technical recommendati
 | U-006 | Exact tax/GST treatment, registration details, and invoice wording | Avoid incorrect tax claims |
 | U-007 | Email provider and verification/reset flow | Account security and notifications |
 | U-008 | Whether WhatsApp means click-to-chat only, automated notifications, or both | Provider, credentials, cost, templates |
-| U-009 | Customisation attachment types, limits, and retention | Upload/security design |
 
 ## D. Questionnaire references needing source-text recovery
 Earlier answers included `Q1 = a,b,c` and `Q6 = D`, but the exact question wording and option labels are not present in the recovered decision notes. Their meaning must not be guessed. The owner can supply the original question text later; until then, no requirement should be derived from those letters.
@@ -134,6 +134,15 @@ Earlier answers included `Q1 = a,b,c` and `Q6 = D`, but the exact question wordi
 - **Decision:** Auto-merge valid published product IDs from the guest's browser-local wishlist into their authenticated `WishlistItem` records after sign-in, then clear the local list. Wishlist items never reserve stock.
 - **Decision owner:** Project Owner (approved M6)
 - **Impacted documents/requirements:** `04-BUSINESS-WORKFLOWS.md`, `FR-020`, `FR-021`
+- **Status:** Approved
+
+### D-032: Customisation Reference Image Uploads
+- **Date:** 2026-12-15
+- **Context/problem:** Needed to define whether customisation requests allow attachments and their security limits (`U-009`, `FR-041`, `06-SECURITY.md`).
+- **Options considered:** Written description only vs. written description + optional reference image.
+- **Decision:** Allow an optional reference image per customisation request. Restrict strictly to Pillow-validated JPEG, PNG, and WebP images (max 5 MB, max 4000×4000 px), strip EXIF metadata, save with safe UUID filenames under `media/customisations/<YYYY>/<MM>/`, and serve downloads only through an authenticated owner/admin view so private customer reference images are never publicly guessable or exposed.
+- **Decision owner:** Project Owner
+- **Impacted documents/requirements:** `02-ARCHITECTURE.md`, `03-DATABASE-DESIGN.md`, `06-SECURITY.md`, `FR-041`, `NFR-003`, `NFR-004`
 - **Status:** Approved
 
 ## F. Change control

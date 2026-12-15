@@ -1,16 +1,19 @@
 """Domain services for authenticated order preparation with server-side stock validation."""
 from decimal import Decimal
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Sum
+from django.utils import timezone
 
 from apps.accounts.models import CustomerProfile
+from apps.catalog.media_utils import validate_and_sanitize_image
 from apps.catalog.models import Product, ProductOption
 from apps.catalog.services import calculate_effective_price
 from apps.inventory.models import InventoryItem
 
-from .models import OrderPrepItem
+from .models import CustomisationRequest, OrderPrepItem
 
 
 def _get_sellable_quantity(product: Product) -> int:
@@ -122,3 +125,65 @@ def get_order_prep_summary(profile: CustomerProfile) -> tuple[list[OrderPrepItem
     )
     subtotal = sum((item.line_total for item in items), Decimal("0.00"))
     return items, subtotal
+
+
+@transaction.atomic
+def submit_customisation_request(
+    *,
+    profile: CustomerProfile,
+    product: Product,
+    description: str,
+    option: ProductOption | None = None,
+    reference_image=None,
+) -> CustomisationRequest:
+    """Create a customisation request in `submitted` status after validating product and image."""
+    if not product.is_published:
+        raise ValidationError("This artwork is not currently available.")
+    if not product.is_customisable:
+        raise ValidationError("Customisation requests are not enabled for this artwork.")
+    if option is not None:
+        calculate_effective_price(product, option)
+
+    cleaned_desc = (description or "").strip()
+    if len(cleaned_desc) < 10:
+        raise ValidationError("Please describe your customisation request (at least 10 characters).")
+
+    sanitized_image = None
+    if reference_image is not None:
+        sanitized_image = validate_and_sanitize_image(
+            reference_image,
+            max_bytes=getattr(settings, "CUSTOMISATION_IMAGE_MAX_BYTES", 5 * 1024 * 1024),
+            max_width=getattr(settings, "CUSTOMISATION_IMAGE_MAX_WIDTH", 4000),
+            max_height=getattr(settings, "CUSTOMISATION_IMAGE_MAX_HEIGHT", 4000),
+        )
+
+    return CustomisationRequest.objects.create(
+        customer=profile,
+        product=product,
+        option=option,
+        description=cleaned_desc,
+        reference_image=sanitized_image,
+        status=CustomisationRequest.Status.SUBMITTED,
+    )
+
+
+@transaction.atomic
+def review_customisation_request(
+    *,
+    customisation: CustomisationRequest,
+    status: str,
+    creator_response: str = "",
+    reviewer=None,
+) -> CustomisationRequest:
+    """Record creator review decision and timestamp on a customisation request."""
+    valid_statuses = {choice[0] for choice in CustomisationRequest.Status.choices}
+    if status not in valid_statuses:
+        raise ValidationError("Invalid customisation status.")
+    customisation.status = status
+    customisation.creator_response = (creator_response or "").strip()
+    customisation.reviewed_by = reviewer
+    customisation.reviewed_at = timezone.now()
+    customisation.save(
+        update_fields=["status", "creator_response", "reviewed_by", "reviewed_at", "updated_at"]
+    )
+    return customisation

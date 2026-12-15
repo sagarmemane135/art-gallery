@@ -103,6 +103,13 @@ PRODUCT_IMAGE_MAX_WIDTH = int(os.environ.get("DJANGO_PRODUCT_IMAGE_MAX_WIDTH", "
 PRODUCT_IMAGE_MAX_HEIGHT = int(os.environ.get("DJANGO_PRODUCT_IMAGE_MAX_HEIGHT", "6000"))
 PRODUCT_IMAGE_ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP"}
 
+# Customisation reference image upload limits (D-032, FR-041, NFR-003)
+CUSTOMISATION_IMAGE_MAX_BYTES = int(
+    os.environ.get("DJANGO_CUSTOMISATION_IMAGE_MAX_BYTES", str(5 * 1024 * 1024))
+)
+CUSTOMISATION_IMAGE_MAX_WIDTH = int(os.environ.get("DJANGO_CUSTOMISATION_IMAGE_MAX_WIDTH", "4000"))
+CUSTOMISATION_IMAGE_MAX_HEIGHT = int(os.environ.get("DJANGO_CUSTOMISATION_IMAGE_MAX_HEIGHT", "4000"))
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 AUTH_USER_MODEL = "accounts.User"
@@ -190,6 +197,19 @@ UNFOLD = {
                 ],
             },
             {
+                "title": "Orders",
+                "items": [
+                    {
+                        "title": "Customisation Requests",
+                        "link": reverse_lazy("admin:orders_customisationrequest_changelist"),
+                    },
+                    {
+                        "title": "Order Prep Bags",
+                        "link": reverse_lazy("admin:orders_orderprepitem_changelist"),
+                    },
+                ],
+            },
+            {
                 "title": "Customers",
                 "items": [
                     {
@@ -207,10 +227,6 @@ UNFOLD = {
                     {
                         "title": "Wishlists",
                         "link": reverse_lazy("admin:wishlist_wishlistitem_changelist"),
-                    },
-                    {
-                        "title": "Order Prep Bags",
-                        "link": reverse_lazy("admin:orders_orderprepitem_changelist"),
                     },
                 ],
             },

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}My Customisation Requests — Art Gallery{% endblock %}
+
+{% block content %}
+<section class="gallery-header">
+    <p class="eyebrow">Customisation Requests</p>
+    <h1>My Customisation Requests</h1>
+    <p class="lead">
+        Track customisation requests you have sent to the creator. Requests are not accepted or priced until reviewed by the creator.
+    </p>
+</section>
+
+<section class="store-section">
+    {% if customisations %}
+        <div class="prep-items">
+            {% for req in customisations %}
+                <article class="card prep-item-card">
+                    <div class="section-header" style="margin-bottom: 0;">
+                        <div>
+                            <p class="artwork-category">{{ req.product.name }}</p>
+                            <h2 class="prep-item-title">
+                                <a href="{% url 'orders:customisation_detail' req.pk %}">Request #{{ req.pk }}</a>
+                            </h2>
+                        </div>
+                        <span class="status-pill status-{{ req.status }}">{{ req.get_status_display }}</span>
+                    </div>
+                    <p style="margin: 0;">{{ req.description|truncatechars:180 }}</p>
+                    <div class="actions-row">
+                        <a href="{% url 'orders:customisation_detail' req.pk %}" class="btn btn-secondary">View details</a>
+                        <span class="help-text" style="margin: 0;">Submitted {{ req.created_at|date:"d M Y" }}</span>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card">
+            <p>You have not submitted any customisation requests yet.</p>
+            <a href="{% url 'catalog:gallery_list' %}" class="btn btn-primary">Explore Customisable Artworks</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

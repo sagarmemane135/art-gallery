@@ -3,7 +3,7 @@
 Documentation-first Django e-commerce project for a creator-led art gallery.
 
 ## Current stage
-Milestone **M6** (Guest browser-local wishlist with auto-merge on sign-in, authenticated account wishlist, and login-gated order request preparation with server-side stock validation) is implemented and ready for owner acceptance before starting M7.
+Milestone **M7** (Customer customisation requests with optional Pillow-validated reference image, owner/staff-only attachment protection, and creator review in Django Unfold admin) is implemented and ready for owner acceptance before starting M8.
 
 ## Local setup
 1. Create and activate the virtual environment (Python 3.12+):

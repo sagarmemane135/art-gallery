@@ -879,6 +879,68 @@ body {
     border-bottom: 1px solid var(--color-border);
 }
 
+/* Customisation Requests (M7) */
+.form-group textarea,
+.form-group select {
+    width: 100%;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid #94a3b8;
+    border-radius: 8px;
+    font: inherit;
+    background: #ffffff;
+}
+
+.form-group input[type="file"] {
+    width: 100%;
+    font: inherit;
+}
+
+.status-pill {
+    display: inline-block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-primary-dark);
+}
+
+.status-needs_clarification {
+    background: #fef9c3;
+    border-color: #fde047;
+    color: #854d0e;
+}
+
+.status-accepted {
+    background: #dcfce7;
+    border-color: #86efac;
+    color: #166534;
+}
+
+.status-declined {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #991b1b;
+}
+
+.reference-image-box {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: 0.75rem;
+    max-width: 420px;
+}
+
+.reference-image-preview {
+    width: 100%;
+    height: auto;
+    max-height: 360px;
+    object-fit: contain;
+    display: block;
+    border-radius: 8px;
+}
+
 .main-content {
     flex: 1;
     padding-top: 2rem;

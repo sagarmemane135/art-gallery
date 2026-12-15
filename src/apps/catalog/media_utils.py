@@ -17,25 +17,52 @@ FORMAT_TO_EXT = {
 }
 
 
-def product_image_upload_to(instance, filename: str) -> str:
-    """Generate a non-guessable UUID storage path under media/products/YYYY/MM/."""
+def _safe_uuid_upload_to(prefix: str, filename: str) -> str:
     now = timezone.now()
     ext = Path(filename).suffix.lower().lstrip(".")
     if ext not in {"jpg", "jpeg", "png", "webp"}:
         ext = "jpg"
     if ext == "jpeg":
         ext = "jpg"
-    return f"products/{now:%Y}/{now:%m}/{uuid.uuid4().hex}.{ext}"
+    return f"{prefix}/{now:%Y}/{now:%m}/{uuid.uuid4().hex}.{ext}"
 
 
-def validate_and_sanitize_image(uploaded_file) -> ContentFile:
+def product_image_upload_to(instance, filename: str) -> str:
+    """Generate a non-guessable UUID storage path under media/products/YYYY/MM/."""
+    return _safe_uuid_upload_to("products", filename)
+
+
+def customisation_image_upload_to(instance, filename: str) -> str:
+    """Generate a non-guessable UUID storage path under media/customisations/YYYY/MM/."""
+    return _safe_uuid_upload_to("customisations", filename)
+
+
+def validate_and_sanitize_image(
+    uploaded_file,
+    *,
+    max_bytes: int | None = None,
+    max_width: int | None = None,
+    max_height: int | None = None,
+) -> ContentFile:
     """Validate file size, actual image content/format, dimensions, and strip EXIF metadata.
 
     Never trusts browser MIME types or file extensions. Rejects videos and non-image files.
     """
-    max_bytes = getattr(settings, "PRODUCT_IMAGE_MAX_BYTES", 8 * 1024 * 1024)
-    max_width = getattr(settings, "PRODUCT_IMAGE_MAX_WIDTH", 6000)
-    max_height = getattr(settings, "PRODUCT_IMAGE_MAX_HEIGHT", 6000)
+    max_bytes = (
+        max_bytes
+        if max_bytes is not None
+        else getattr(settings, "PRODUCT_IMAGE_MAX_BYTES", 8 * 1024 * 1024)
+    )
+    max_width = (
+        max_width
+        if max_width is not None
+        else getattr(settings, "PRODUCT_IMAGE_MAX_WIDTH", 6000)
+    )
+    max_height = (
+        max_height
+        if max_height is not None
+        else getattr(settings, "PRODUCT_IMAGE_MAX_HEIGHT", 6000)
+    )
     allowed_formats = getattr(settings, "PRODUCT_IMAGE_ALLOWED_FORMATS", ALLOWED_IMAGE_FORMATS)
 
     file_size = getattr(uploaded_file, "size", None)

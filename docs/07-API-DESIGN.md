@@ -12,13 +12,14 @@ Phase 1 is a server-rendered Django application using Django Templates, HTMX, an
 - HTMX endpoints should return focused HTML fragments, not duplicate business logic.
 - Business rules belong in service/domain functions shared by normal and HTMX views.
 
-## 3. Implemented routes (M1–M6)
+## 3. Implemented routes (M1–M7)
 - `GET /` (`core:home`): Public creator-gallery homepage with active category links and featured published artworks.
 - `GET /gallery/` (`catalog:gallery_list`): Public published catalogue with search (`?q=`), sorting (`?sort=newest|price_asc|price_desc`), pagination, and HTMX partial grid swap (`HX-Request: true`).
 - `GET /gallery/category/<slug>/` (`catalog:category_detail`): Category-filtered published catalogue (404 for inactive/missing categories).
-- `GET /gallery/artwork/<slug>/` (`catalog:product_detail`): Published artwork detail page with image gallery, frame/option price preview, sellable stock status, guest/authenticated wishlist toggle, and authenticated order-prep form (or sign-in CTA for guests).
+- `GET /gallery/artwork/<slug>/` (`catalog:product_detail`): Published artwork detail page with image gallery, frame/option price preview, sellable stock status, guest/authenticated wishlist toggle, authenticated order-prep form, and customisation request CTA.
 - `GET /wishlist/` (`wishlist:detail`), `GET /wishlist/guest-items/` (`wishlist:guest_items`), `POST /wishlist/toggle/<product_id>/` (`wishlist:toggle`), `POST /wishlist/merge/` (`wishlist:merge`): Browser-local guest wishlist, authenticated DB wishlist (with HTMX toggle), and automatic guest-to-account merge (`D-031`).
 - `GET /orders/prepare/` (`orders:prep_list`), `POST /orders/prepare/add/` (`orders:prep_add`), `POST /orders/prepare/<item_id>/update/` (`orders:prep_update`), `POST /orders/prepare/<item_id>/remove/` (`orders:prep_remove`): Strictly authenticated, owner-scoped order request preparation with server-side stock validation.
+- `GET /orders/customisations/` (`orders:customisation_list`), `GET/POST /orders/customisations/new/<slug>/` (`orders:customisation_create`), `GET /orders/customisations/<request_id>/` (`orders:customisation_detail`), `GET /orders/customisations/<request_id>/attachment/` (`orders:customisation_attachment`): Strictly authenticated, owner-scoped customisation requests with Pillow-validated optional reference image (`D-032`) and owner/staff-only attachment serving.
 - `GET /health/` (`core:health`): Public JSON readiness check (`{"status": "ok"}`) verifying database connectivity.
 - `/admin/`: Django Unfold administration interface (authentication required; anonymous requests redirect to `/admin/login/`).
 - `GET/POST /accounts/register/` (`accounts:register`): Customer registration with disposable-email blocking, rate limiting, and signed verification email.

@@ -168,7 +168,14 @@
 
         {% if product.is_customisable %}
             <div class="notice-box">
-                <strong>Customisation available:</strong> You can attach a customisation request when submitting an order request. All customisations are reviewed and confirmed by the creator before pricing is finalized.
+                <strong>Customisation available:</strong> You can request colour, framing, or personalisation details (with an optional reference photo). All customisations are reviewed and confirmed by the creator before pricing is finalized.
+                <div style="margin-top: 0.75rem;">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'orders:customisation_create' product.slug %}" class="btn btn-secondary">Request Customisation</a>
+                    {% else %}
+                        <a href="{% url 'accounts:login' %}?next={% url 'orders:customisation_create' product.slug %}" class="btn btn-secondary">Sign in to Request Customisation</a>
+                    {% endif %}
+                </div>
             </div>
         {% endif %}
 

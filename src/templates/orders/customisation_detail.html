@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Customisation #{{ customisation.pk }} — Art Gallery{% endblock %}
+
+{% block content %}
+<nav aria-label="Breadcrumb" class="breadcrumb">
+    <a href="{% url 'orders:customisation_list' %}">My Customisations</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Request #{{ customisation.pk }}</span>
+</nav>
+
+<section class="card" style="max-width: 720px;">
+    <div class="section-header">
+        <div>
+            <p class="eyebrow">Customisation Request #{{ customisation.pk }}</p>
+            <h1 style="margin: 0;">{{ customisation.product.name }}</h1>
+        </div>
+        <span class="status-pill status-{{ customisation.status }}">{{ customisation.get_status_display }}</span>
+    </div>
+
+    {% if customisation.option %}
+        <p class="help-text">Selected option: <strong>{{ customisation.option.label }}: {{ customisation.option.value }}</strong> (+&#8377;{{ customisation.option.price_adjustment }})</p>
+    {% endif %}
+
+    <h2>Your Request</h2>
+    <p>{{ customisation.description|linebreaks }}</p>
+
+    {% if customisation.reference_image %}
+        <div class="store-section" style="margin-top: 1.25rem;">
+            <h2>Reference Image</h2>
+            <div class="reference-image-box">
+                <img
+                    src="{% url 'orders:customisation_attachment' customisation.pk %}"
+                    alt="Reference image for customisation request #{{ customisation.pk }}"
+                    class="reference-image-preview"
+                >
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="notice-box" style="margin-top: 1.25rem;">
+        <strong>Creator review:</strong>
+        {% if customisation.creator_response %}
+            <p style="margin: 0.4rem 0 0;">{{ customisation.creator_response|linebreaksbr }}</p>
+        {% else %}
+            <p style="margin: 0.4rem 0 0;">Awaiting review by the creator. Pricing and feasibility are confirmed only after creator review.</p>
+        {% endif %}
+    </div>
+
+    <div class="actions-row" style="margin-top: 1.25rem;">
+        <a href="{% url 'orders:customisation_list' %}" class="btn btn-secondary">Back to My Customisations</a>
+        <a href="{% url 'catalog:product_detail' customisation.product.slug %}" class="btn btn-secondary">View Artwork</a>
+    </div>
+</section>
+{% endblock %}

@@ -9,4 +9,12 @@ urlpatterns = [
     path("prepare/add/", views.order_prep_add_view, name="prep_add"),
     path("prepare/<int:item_id>/update/", views.order_prep_update_view, name="prep_update"),
     path("prepare/<int:item_id>/remove/", views.order_prep_remove_view, name="prep_remove"),
+    path("customisations/", views.customisation_list_view, name="customisation_list"),
+    path("customisations/new/<slug:slug>/", views.customisation_create_view, name="customisation_create"),
+    path("customisations/<int:request_id>/", views.customisation_detail_view, name="customisation_detail"),
+    path(
+        "customisations/<int:request_id>/attachment/",
+        views.customisation_attachment_view,
+        name="customisation_attachment",
+    ),
 ]
