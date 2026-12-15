@@ -968,6 +968,35 @@ body {
     border-left: 3px solid var(--color-border);
 }
 
+/* Printable Receipt / Invoice (M10) */
+.invoice-sheet {
+    max-width: 760px;
+    margin: 0 auto;
+}
+
+.invoice-bill-to {
+    margin-top: 1rem;
+    padding: 0.85rem 1rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+}
+
+@media print {
+    .site-header,
+    .site-footer,
+    .no-print,
+    .messages {
+        display: none !important;
+    }
+
+    .invoice-sheet {
+        border: none;
+        padding: 0;
+        max-width: 100%;
+    }
+}
+
 .main-content {
     flex: 1;
     padding-top: 2rem;

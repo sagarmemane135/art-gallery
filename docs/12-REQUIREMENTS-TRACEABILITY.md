@@ -14,7 +14,7 @@ This matrix connects requirements to planned components and tests. Update file p
 | FR-070 to FR-077 | payments (`src/apps/payments/`) | `tests/integration/test_m9_payments_and_shipping.py` — admin-configurable UPI QR/intent & bank transfer, post-approval display only, manual creator verification with stock deduction (`D-030`), audit logs, protected evidence, and hidden internal notes | Implemented (M9; pending acceptance) |
 | FR-080 to FR-084 | orders/support (`src/apps/orders/`) | `tests/integration/test_m8_orders_and_quotes.py` — FR-080/FR-081 status history implemented in M8; FR-082 WhatsApp support link in M11–M12 | In progress (M8) |
 | FR-090 to FR-093 | notifications | provider adapter tests and failure handling | Not started |
-| FR-100 to FR-107 | admin/settings/analytics (`src/config/settings/base.py`, `src/config/urls.py`) | `tests/integration/test_m1_foundation.py` (`test_admin_login_renders_with_unfold`, `test_admin_requires_authentication`) — FR-100 baseline implemented; FR-101 to FR-107 pending | In progress (M1) |
+| FR-100 to FR-107 | admin/settings/analytics (`src/config/settings/base.py`, `src/apps/store_settings/`) | `tests/integration/test_m1_foundation.py`, `tests/integration/test_m10_tax_and_invoices.py` — Unfold mobile admin, configurable non-GST-by-default `TaxInvoiceSettings` & audit log implemented; store contact/WhatsApp settings & analytics in M11 | In progress (M10) |
 | FR-110 to FR-112 | architecture/access | confirm Phase 1 excludes seller portal and marketplace logic | Not started |
 | NFR-001 | all UI | mobile browser test suite | Not started |
 | NFR-002 | storefront/media | page and image performance checks | Not started |

@@ -20,6 +20,7 @@ urlpatterns = [
         name="customisation_attachment",
     ),
     path("<str:order_reference>/", views.order_detail_view, name="order_detail"),
+    path("<str:order_reference>/invoice/", views.order_invoice_view, name="order_invoice"),
     path(
         "<str:order_reference>/quotes/<int:quote_id>/approve/",
         views.quote_approve_view,

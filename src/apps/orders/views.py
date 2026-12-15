@@ -12,6 +12,7 @@ from apps.catalog.models import ProductOption
 from apps.catalog.services import published_products_queryset
 from apps.payments.forms import PaymentSubmissionForm
 from apps.payments.services import get_active_payment_instructions
+from apps.store_settings.models import TaxInvoiceSettings
 
 from .forms import CustomisationRequestForm, OrderSubmissionForm
 from .models import CustomisationRequest, Order, OrderPrepItem, OrderQuote
@@ -305,7 +306,7 @@ def quote_approve_view(request: HttpRequest, order_reference: str, quote_id: int
     else:
         messages.success(
             request,
-            f"Quote v{quote.version} (INR {quote.total}) approved. Payment is now due (payment instructions will be enabled in M9).",
+            f"Quote v{quote.version} (INR {quote.total}) approved. Please follow the payment instructions below and submit your reference for manual creator verification.",
         )
     return redirect("orders:order_detail", order_reference=order.order_reference)
 
@@ -326,3 +327,41 @@ def quote_reject_view(request: HttpRequest, order_reference: str, quote_id: int)
             f"Quote v{quote.version} rejected and reserved stock has been released.",
         )
     return redirect("orders:order_detail", order_reference=order.order_reference)
+
+
+@login_required
+def order_invoice_view(request: HttpRequest, order_reference: str) -> HttpResponse:
+    """Printable Order Receipt (non-GST default) or Tax Invoice (when configured), owner/staff only."""
+    qs = Order.objects.prefetch_related("items", "quotes")
+    if request.user.is_staff:
+        order = get_object_or_404(qs, order_reference=order_reference)
+    else:
+        profile = ensure_profile(request.user)
+        order = get_object_or_404(qs, order_reference=order_reference, customer=profile)
+
+    verified_statuses = {
+        Order.Status.PAYMENT_VERIFIED,
+        Order.Status.PROCESSING,
+        Order.Status.SHIPPED,
+        Order.Status.DELIVERED,
+        Order.Status.CLOSED,
+    }
+    if order.status not in verified_statuses:
+        raise Http404("Receipt/invoice is available only after payment has been verified.")
+
+    tax_cfg = TaxInvoiceSettings.get_solo()
+    is_tax_invoice = order.tax_amount > 0 or order.tax_rate_percent_snapshot > 0
+    document_title = (
+        tax_cfg.document_title_gst if is_tax_invoice else tax_cfg.document_title_non_gst
+    )
+
+    return render(
+        request,
+        "orders/order_invoice.html",
+        {
+            "order": order,
+            "tax_cfg": tax_cfg,
+            "is_tax_invoice": is_tax_invoice,
+            "document_title": document_title,
+        },
+    )

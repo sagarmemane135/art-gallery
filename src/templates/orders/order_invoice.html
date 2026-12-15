@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}{{ document_title }} {{ order.invoice_number|default:order.order_reference }} — Art Gallery{% endblock %}
+
+{% block content %}
+<section class="card invoice-sheet">
+    <div class="section-header invoice-header">
+        <div>
+            <p class="eyebrow">{{ document_title }}</p>
+            <h1 style="margin: 0;">{{ tax_cfg.business_legal_name }}</h1>
+            {% if tax_cfg.business_address %}
+                <p class="help-text" style="margin-top: 0.35rem;">{{ tax_cfg.business_address|linebreaksbr }}</p>
+            {% endif %}
+            {% if is_tax_invoice and tax_cfg.gstin %}
+                <p class="help-text" style="margin-top: 0.25rem;"><strong>GSTIN:</strong> {{ tax_cfg.gstin }}</p>
+            {% endif %}
+        </div>
+        <div class="invoice-meta">
+            <p style="margin: 0;"><strong>Number:</strong> {{ order.invoice_number|default:order.order_reference }}</p>
+            <p style="margin: 0.2rem 0 0;"><strong>Order Ref:</strong> {{ order.order_reference }}</p>
+            <p style="margin: 0.2rem 0 0;"><strong>Date:</strong> {{ order.updated_at|date:"d M Y" }}</p>
+        </div>
+    </div>
+
+    <div class="invoice-bill-to">
+        <h2 style="font-size: 1rem; margin: 0 0 0.35rem;">Deliver To</h2>
+        <p style="margin: 0;">
+            <strong>{{ order.shipping_recipient_name }}</strong><br>
+            {{ order.shipping_address_line_1 }}<br>
+            {% if order.shipping_address_line_2 %}{{ order.shipping_address_line_2 }}<br>{% endif %}
+            {{ order.shipping_city }}, {{ order.shipping_state }} — {{ order.shipping_postal_code }}<br>
+            {{ order.shipping_country }}
+        </p>
+    </div>
+
+    <div class="store-section" style="margin-top: 1.25rem;">
+        {% for item in order.items.all %}
+            <div class="summary-row">
+                <div>
+                    <strong>{{ item.product_name_snapshot }}</strong>
+                    {% if item.option_snapshot %}
+                        <div class="help-text" style="margin: 0;">{{ item.option_snapshot }}</div>
+                    {% endif %}
+                    <div class="help-text" style="margin: 0;">Qty {{ item.quantity }} &times; &#8377;{{ item.unit_price_snapshot }}</div>
+                </div>
+                <strong>&#8377;{{ item.line_total_snapshot }}</strong>
+            </div>
+        {% endfor %}
+        <div class="summary-row">
+            <span>Artwork Subtotal</span>
+            <span>&#8377;{{ order.items_subtotal_snapshot }}</span>
+        </div>
+        <div class="summary-row">
+            <span>Shipping (India)</span>
+            <span>&#8377;{{ order.shipping_amount }}</span>
+        </div>
+        {% if order.extra_charges_amount > 0 %}
+            <div class="summary-row">
+                <span>Customisation / Other Charges</span>
+                <span>&#8377;{{ order.extra_charges_amount }}</span>
+            </div>
+        {% endif %}
+        {% if is_tax_invoice %}
+            <div class="summary-row">
+                <span>{{ order.tax_label_snapshot|default:"GST" }} ({{ order.tax_rate_percent_snapshot }}%)</span>
+                <span>&#8377;{{ order.tax_amount }}</span>
+            </div>
+        {% endif %}
+        <div class="summary-row quote-total-row">
+            <strong>Total Paid ({{ order.currency }})</strong>
+            <strong>&#8377;{{ order.grand_total }}</strong>
+        </div>
+    </div>
+
+    {% if tax_cfg.footer_note %}
+        <p class="help-text" style="margin-top: 1.25rem;">{{ tax_cfg.footer_note|linebreaksbr }}</p>
+    {% endif %}
+
+    <div class="actions-row no-print" style="margin-top: 1.5rem;">
+        <button type="button" class="btn btn-primary" onclick="window.print()">Print / Save PDF</button>
+        <a href="{% url 'orders:order_detail' order.order_reference %}" class="btn btn-secondary">Back to Order</a>
+    </div>
+</section>
+{% endblock %}

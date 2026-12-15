@@ -1,7 +1,7 @@
 """Domain services for authenticated order preparation, customisations, orders, and versioned quotes."""
 import secrets
 from datetime import timedelta
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -15,6 +15,7 @@ from apps.catalog.models import Product, ProductOption
 from apps.catalog.services import calculate_effective_price
 from apps.inventory.models import InventoryItem
 from apps.inventory.services import release_stock, reserve_stock
+from apps.store_settings.models import TaxInvoiceSettings
 
 from .models import (
     CustomisationRequest,
@@ -406,7 +407,22 @@ def issue_order_quote(
     last_version = order.quotes.aggregate(max_v=Max("version"))["max_v"] or 0
     next_version = last_version + 1
     items_subtotal = order.items_subtotal_snapshot
-    total = items_subtotal + shipping_amount + extra_charges_amount
+    taxable_base = items_subtotal + shipping_amount + extra_charges_amount
+
+    # Apply configured tax ONLY if explicitly enabled in TaxInvoiceSettings (D-034, FR-104, FR-105)
+    tax_cfg = TaxInvoiceSettings.get_solo()
+    if tax_cfg.gst_enabled and tax_cfg.tax_rate_percent > Decimal("0.00"):
+        tax_label_snapshot = (tax_cfg.tax_label or "GST").strip()
+        tax_rate_percent_snapshot = tax_cfg.tax_rate_percent
+        tax_amount = (
+            taxable_base * tax_rate_percent_snapshot / Decimal("100.00")
+        ).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    else:
+        tax_label_snapshot = ""
+        tax_rate_percent_snapshot = Decimal("0.00")
+        tax_amount = Decimal("0.00")
+
+    total = taxable_base + tax_amount
     expires_at = now + timedelta(hours=validity_hours)
 
     quote = OrderQuote.objects.create(
@@ -415,6 +431,9 @@ def issue_order_quote(
         items_subtotal=items_subtotal,
         shipping_amount=shipping_amount,
         extra_charges_amount=extra_charges_amount,
+        tax_label_snapshot=tax_label_snapshot,
+        tax_rate_percent_snapshot=tax_rate_percent_snapshot,
+        tax_amount=tax_amount,
         total=total,
         notes=(notes or "").strip(),
         expires_at=expires_at,
@@ -425,11 +444,17 @@ def issue_order_quote(
 
     order.shipping_amount = shipping_amount
     order.extra_charges_amount = extra_charges_amount
+    order.tax_label_snapshot = tax_label_snapshot
+    order.tax_rate_percent_snapshot = tax_rate_percent_snapshot
+    order.tax_amount = tax_amount
     order.grand_total = total
     order.save(
         update_fields=[
             "shipping_amount",
             "extra_charges_amount",
+            "tax_label_snapshot",
+            "tax_rate_percent_snapshot",
+            "tax_amount",
             "grand_total",
             "stock_reserved",
             "updated_at",

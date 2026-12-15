@@ -31,6 +31,7 @@ INSTALLED_APPS = [
     "apps.wishlist",
     "apps.orders",
     "apps.payments",
+    "apps.store_settings",
 ]
 
 MIDDLEWARE = [
@@ -228,6 +229,19 @@ UNFOLD = {
                     {
                         "title": "Payment Audit Log",
                         "link": reverse_lazy("admin:payments_paymentinstructionauditlog_changelist"),
+                    },
+                ],
+            },
+            {
+                "title": "Store Settings",
+                "items": [
+                    {
+                        "title": "Tax & Invoice Settings",
+                        "link": reverse_lazy("admin:store_settings_taxinvoicesettings_changelist"),
+                    },
+                    {
+                        "title": "Tax Settings Audit Log",
+                        "link": reverse_lazy("admin:store_settings_taxinvoicesettingsauditlog_changelist"),
                     },
                 ],
             },

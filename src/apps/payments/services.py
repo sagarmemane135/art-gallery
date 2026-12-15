@@ -7,6 +7,7 @@ from apps.accounts.models import CustomerProfile
 from apps.catalog.media_utils import validate_and_sanitize_image
 from apps.inventory.services import deduct_reserved_stock
 from apps.orders.models import Order, OrderQuote, OrderStatusHistory
+from apps.store_settings.models import TaxInvoiceSettings
 
 from .models import PaymentInstruction, PaymentSubmission, PaymentVerification
 
@@ -123,8 +124,12 @@ def verify_payment_submission(
                     )
             order.stock_reserved = False
 
+        if not order.invoice_number:
+            tax_cfg = TaxInvoiceSettings.get_solo()
+            order.invoice_number = f"{tax_cfg.invoice_prefix}{order.order_reference}"
+
         order.status = Order.Status.PAYMENT_VERIFIED
-        order.save(update_fields=["status", "stock_reserved", "updated_at"])
+        order.save(update_fields=["status", "stock_reserved", "invoice_number", "updated_at"])
         OrderStatusHistory.objects.create(
             order=order,
             old_status=old_status,

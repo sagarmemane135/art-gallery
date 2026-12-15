@@ -39,6 +39,12 @@
                         <span>&#8377;{{ active_quote.extra_charges_amount }}</span>
                     </div>
                 {% endif %}
+                {% if active_quote.tax_amount > 0 %}
+                    <div class="summary-row">
+                        <span>{{ active_quote.tax_label_snapshot|default:"GST" }} ({{ active_quote.tax_rate_percent_snapshot }}%)</span>
+                        <span>&#8377;{{ active_quote.tax_amount }}</span>
+                    </div>
+                {% endif %}
                 <div class="summary-row quote-total-row">
                     <strong>Final Payable Total</strong>
                     <strong>&#8377;{{ active_quote.total }}</strong>
@@ -181,10 +187,23 @@
                     <span>&#8377;{{ order.extra_charges_amount }}</span>
                 </div>
             {% endif %}
+            {% if order.tax_amount > 0 %}
+                <div class="summary-row">
+                    <span>{{ order.tax_label_snapshot|default:"GST" }} ({{ order.tax_rate_percent_snapshot }}%)</span>
+                    <span>&#8377;{{ order.tax_amount }}</span>
+                </div>
+            {% endif %}
             <div class="summary-row quote-total-row">
                 <strong>Current Total</strong>
                 <strong>&#8377;{{ order.grand_total }}</strong>
             </div>
+            {% if order.invoice_number %}
+                <div style="margin-top: 1rem;">
+                    <a href="{% url 'orders:order_invoice' order.order_reference %}" class="btn btn-secondary">
+                        View Receipt / Invoice ({{ order.invoice_number }})
+                    </a>
+                </div>
+            {% endif %}
         </section>
 
         {% if quotes %}
