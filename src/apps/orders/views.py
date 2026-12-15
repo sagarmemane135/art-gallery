@@ -10,6 +10,8 @@ from django.views.decorators.http import require_POST
 from apps.accounts.services import ensure_profile
 from apps.catalog.models import ProductOption
 from apps.catalog.services import published_products_queryset
+from apps.payments.forms import PaymentSubmissionForm
+from apps.payments.services import get_active_payment_instructions
 
 from .forms import CustomisationRequestForm, OrderSubmissionForm
 from .models import CustomisationRequest, Order, OrderPrepItem, OrderQuote
@@ -244,11 +246,12 @@ def order_detail_view(request: HttpRequest, order_reference: str) -> HttpRespons
     """Display order details, active quote breakdown, quote history, and status timeline (owner-scoped)."""
     profile = ensure_profile(request.user)
     order = get_object_or_404(
-        Order.objects.prefetch_related(
+        Order.objects.select_related("shipment").prefetch_related(
             "items",
             "quotes",
             "status_history",
             "customisation_requests",
+            "payment_submissions",
         ),
         order_reference=order_reference,
         customer=profile,
@@ -258,6 +261,21 @@ def order_detail_view(request: HttpRequest, order_reference: str) -> HttpRespons
         order.refresh_from_db()
         active_quote = order.active_quote
 
+    payment_methods = []
+    payment_form = None
+    if order.status == Order.Status.AWAITING_PAYMENT:
+        for instr in get_active_payment_instructions():
+            payment_methods.append(
+                {
+                    "instruction": instr,
+                    "upi_uri": instr.build_upi_intent_uri(
+                        amount=order.grand_total,
+                        order_reference=order.order_reference,
+                    ),
+                }
+            )
+        payment_form = PaymentSubmissionForm()
+
     return render(
         request,
         "orders/order_detail.html",
@@ -266,6 +284,10 @@ def order_detail_view(request: HttpRequest, order_reference: str) -> HttpRespons
             "active_quote": active_quote,
             "quotes": list(order.quotes.all()),
             "status_history": list(order.status_history.all()),
+            "payment_methods": payment_methods,
+            "payment_form": payment_form,
+            "payment_submissions": list(order.payment_submissions.all()),
+            "shipment": getattr(order, "shipment", None),
         },
     )
 

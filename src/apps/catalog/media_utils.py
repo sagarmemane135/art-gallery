@@ -37,6 +37,16 @@ def customisation_image_upload_to(instance, filename: str) -> str:
     return _safe_uuid_upload_to("customisations", filename)
 
 
+def payment_qr_upload_to(instance, filename: str) -> str:
+    """Generate a non-guessable UUID storage path under media/payment_qr/YYYY/MM/."""
+    return _safe_uuid_upload_to("payment_qr", filename)
+
+
+def payment_evidence_upload_to(instance, filename: str) -> str:
+    """Generate a non-guessable UUID storage path under media/payment_evidence/YYYY/MM/."""
+    return _safe_uuid_upload_to("payment_evidence", filename)
+
+
 def validate_and_sanitize_image(
     uploaded_file,
     *,

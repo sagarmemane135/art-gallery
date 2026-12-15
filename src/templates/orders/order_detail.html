@@ -68,6 +68,89 @@
             </section>
         {% endif %}
 
+        {% if order.status == "awaiting_payment" %}
+            <section class="card quote-highlight-card">
+                <p class="eyebrow">Payment Instructions (Phase 1 — Manual Verification)</p>
+                <h2 style="margin-top: 0;">Complete Payment: &#8377;{{ order.grand_total }}</h2>
+                <p class="help-text">
+                    Pay externally using one of the active methods below, then submit your transaction/UTR reference.
+                    Launching a UPI app or uploading a screenshot does <strong>not</strong> mark your order paid —
+                    the creator independently verifies receipt of funds.
+                </p>
+
+                {% if payment_methods %}
+                    <div class="prep-items" style="margin: 1rem 0;">
+                        {% for pm in payment_methods %}
+                            <div class="card" style="padding: 1rem;">
+                                <h3 style="margin: 0 0 0.4rem;">{{ pm.instruction.display_name }}</h3>
+                                {% if pm.instruction.method == "upi" %}
+                                    {% if pm.instruction.upi_id %}
+                                        <p style="margin: 0.25rem 0;"><strong>UPI ID:</strong> <code>{{ pm.instruction.upi_id }}</code></p>
+                                    {% endif %}
+                                    {% if pm.instruction.payee_name %}
+                                        <p style="margin: 0.25rem 0;"><strong>Payee:</strong> {{ pm.instruction.payee_name }}</p>
+                                    {% endif %}
+                                    {% if pm.instruction.qr_image %}
+                                        <div class="reference-image-box" style="max-width: 240px; margin: 0.6rem 0;">
+                                            <img src="{{ pm.instruction.qr_image.url }}" alt="UPI QR code for {{ pm.instruction.display_name }}" class="reference-image-preview">
+                                        </div>
+                                    {% endif %}
+                                    {% if pm.upi_uri %}
+                                        <a href="{{ pm.upi_uri }}" class="btn btn-secondary" style="margin-top: 0.35rem;">Open UPI App (INR {{ order.grand_total }})</a>
+                                    {% endif %}
+                                {% else %}
+                                    {% if pm.instruction.bank_account_name %}<p style="margin: 0.2rem 0;"><strong>Account Name:</strong> {{ pm.instruction.bank_account_name }}</p>{% endif %}
+                                    {% if pm.instruction.bank_account_number %}<p style="margin: 0.2rem 0;"><strong>Account Number:</strong> <code>{{ pm.instruction.bank_account_number }}</code></p>{% endif %}
+                                    {% if pm.instruction.bank_ifsc %}<p style="margin: 0.2rem 0;"><strong>IFSC:</strong> <code>{{ pm.instruction.bank_ifsc }}</code></p>{% endif %}
+                                    {% if pm.instruction.bank_name %}<p style="margin: 0.2rem 0;"><strong>Bank:</strong> {{ pm.instruction.bank_name }}</p>{% endif %}
+                                {% endif %}
+                                {% if pm.instruction.instructions %}
+                                    <p class="help-text" style="margin-top: 0.5rem;">{{ pm.instruction.instructions|linebreaksbr }}</p>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="notice-box">
+                        Payment receiving details are being configured by the creator. Please contact support via WhatsApp if needed.
+                    </div>
+                {% endif %}
+
+                {% if payment_form %}
+                    <form method="post" action="{% url 'payments:submit' order.order_reference %}" enctype="multipart/form-data" style="margin-top: 1rem;">
+                        {% csrf_token %}
+                        <h3 style="margin: 0 0 0.75rem;">Submit Payment Reference</h3>
+                        {% for field in payment_form %}
+                            <div class="form-group">
+                                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {{ field }}
+                            </div>
+                        {% endfor %}
+                        <button type="submit" class="btn btn-primary">Submit Reference for Creator Verification</button>
+                    </form>
+                {% endif %}
+            </section>
+        {% elif order.status == "payment_under_review" %}
+            <section class="notice-box">
+                <strong>Payment under creator review:</strong> Your payment reference has been received. Your order will move to Payment Verified once the creator confirms receipt of funds.
+            </section>
+        {% endif %}
+
+        {% if payment_submissions %}
+            <section class="card">
+                <h2 style="margin-top: 0;">Payment Submissions</h2>
+                {% for sub in payment_submissions %}
+                    <div class="summary-row">
+                        <div>
+                            <strong>{{ sub.get_method_display }}</strong> — Ref: <code>{{ sub.transaction_reference }}</code>
+                            <div class="help-text" style="margin: 0;">Submitted {{ sub.submitted_at|date:"d M Y, H:i" }}</div>
+                        </div>
+                        <span class="status-pill">{{ sub.get_status_display }}</span>
+                    </div>
+                {% endfor %}
+            </section>
+        {% endif %}
+
         <section class="card">
             <h2 style="margin-top: 0;">Order Items Snapshot</h2>
             {% for item in order.items.all %}
@@ -139,6 +222,18 @@
                 </div>
             {% endif %}
         </section>
+
+        {% if shipment %}
+            <section class="card">
+                <h2 style="margin-top: 0;">Shipping &amp; Tracking</h2>
+                {% if shipment.carrier_name %}<p style="margin: 0.25rem 0;"><strong>Carrier:</strong> {{ shipment.carrier_name }}</p>{% endif %}
+                {% if shipment.tracking_number %}<p style="margin: 0.25rem 0;"><strong>Tracking #:</strong> <code>{{ shipment.tracking_number }}</code></p>{% endif %}
+                {% if shipment.tracking_url %}
+                    <p style="margin: 0.4rem 0;"><a href="{{ shipment.tracking_url }}" target="_blank" rel="noopener" class="text-link">Track shipment</a></p>
+                {% endif %}
+                {% if shipment.notes %}<p class="help-text">{{ shipment.notes }}</p>{% endif %}
+            </section>
+        {% endif %}
 
         <section class="card">
             <h2 style="margin-top: 0;">Status Timeline</h2>

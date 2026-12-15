@@ -3,6 +3,7 @@
 All notable project changes should be recorded here.
 
 ## Unreleased
+- **M9 (Shipping & Manual-Verification Payments):** Implemented `apps.payments` (`PaymentInstruction`, `PaymentInstructionAuditLog`, `PaymentSubmission`, `PaymentVerification`), post-approval UPI QR/intent & bank transfer display, protected payment evidence viewing, creator manual verification workflow in Unfold admin (permanently deducting reserved stock per `D-030` while hiding internal notes from customers), `ShipmentRecord` tracking, controlled post-verification fulfilment transitions, and M9 integration tests.
 - **M8 (Orders & Quote Lifecycle):** Implemented `Order`, `OrderItem`, `OrderQuote`, and `OrderStatusHistory` with immutable delivery-address & item snapshots, transactional order submission, Unfold creator `Issue Final Quote` workflow (shipping + optional charges + adjustable 72h expiry per `D-033` + stock reservation/release per `D-030`), customer order history/detail & quote approve/reject views, and M8 integration tests.
 - Recorded `D-033` (72-hour default quote expiry, adjustable per quote by creator, releasing reserved stock on expiry/rejection while preserving immutable quote versions).
 - **M7 (Customisation Requests):** Added `CustomisationRequest` model, Pillow-validated/EXIF-stripped optional reference image upload (max 5 MB, JPEG/PNG/WebP per `D-032`), strictly owner/staff-only attachment endpoint, customer customisation submission/tracking UI, Django Unfold creator review admin with `reviewed_by`/`reviewed_at` tracking, and M7 integration tests.

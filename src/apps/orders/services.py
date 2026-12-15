@@ -533,3 +533,35 @@ def reject_order_quote(*, profile: CustomerProfile, order: Order, quote_id: int)
         changed_by=profile.user,
     )
     return quote
+
+
+ALLOWED_FULFILMENT_TRANSITIONS: dict[str, set[str]] = {
+    Order.Status.PAYMENT_VERIFIED: {Order.Status.PROCESSING, Order.Status.SHIPPED},
+    Order.Status.PROCESSING: {Order.Status.SHIPPED},
+    Order.Status.SHIPPED: {Order.Status.DELIVERED},
+    Order.Status.DELIVERED: {Order.Status.CLOSED},
+}
+
+
+@transaction.atomic
+def transition_order_fulfilment_status(
+    *,
+    order: Order,
+    new_status: str,
+    note: str = "",
+    actor=None,
+) -> Order:
+    """Controlled creator-only fulfilment status transitions after payment verification (FR-065, FR-081)."""
+    allowed = ALLOWED_FULFILMENT_TRANSITIONS.get(order.status, set())
+    if new_status not in allowed:
+        raise ValidationError(
+            f"Cannot move order from '{order.get_status_display()}' to '{new_status}'. "
+            "Payment must be manually verified before fulfilment."
+        )
+    _record_order_status(
+        order=order,
+        new_status=new_status,
+        note=(note or f"Status updated to {new_status} by creator.").strip(),
+        changed_by=actor,
+    )
+    return order

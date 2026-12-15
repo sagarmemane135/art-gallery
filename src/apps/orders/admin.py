@@ -16,8 +16,13 @@ from .models import (
     OrderPrepItem,
     OrderQuote,
     OrderStatusHistory,
+    ShipmentRecord,
 )
-from .services import expire_quote_if_needed, issue_order_quote
+from .services import (
+    expire_quote_if_needed,
+    issue_order_quote,
+    transition_order_fulfilment_status,
+)
 
 
 @admin.register(OrderPrepItem)
@@ -77,6 +82,12 @@ class OrderStatusHistoryInline(StackedInline):
 
     def has_add_permission(self, request, obj=None) -> bool:
         return False
+
+
+class ShipmentRecordInline(StackedInline):
+    model = ShipmentRecord
+    extra = 0
+    fields = ("carrier_name", "tracking_number", "tracking_url", "dispatched_at", "delivered_at", "notes")
 
 
 @admin.register(Order)
@@ -155,7 +166,48 @@ class OrderAdmin(ModelAdmin):
         ),
         ("Timestamps", {"fields": ("created_at", "updated_at")}),
     )
-    inlines = [OrderItemInline, OrderQuoteInline, OrderStatusHistoryInline]
+    inlines = [OrderItemInline, OrderQuoteInline, ShipmentRecordInline, OrderStatusHistoryInline]
+    actions = [
+        "action_mark_processing",
+        "action_mark_shipped",
+        "action_mark_delivered",
+        "action_mark_closed",
+    ]
+
+    def _run_fulfilment_action(self, request, queryset, target_status: str, label: str):
+        updated = 0
+        for order in queryset:
+            try:
+                transition_order_fulfilment_status(
+                    order=order,
+                    new_status=target_status,
+                    actor=request.user,
+                )
+                updated += 1
+            except ValidationError as exc:
+                self.message_user(
+                    request,
+                    f"{order.order_reference}: {exc.messages[0]}",
+                    level=messages.ERROR,
+                )
+        if updated:
+            self.message_user(request, f"Marked {updated} order(s) as {label}.")
+
+    @admin.action(description="Mark selected orders as Processing")
+    def action_mark_processing(self, request, queryset):
+        self._run_fulfilment_action(request, queryset, Order.Status.PROCESSING, "Processing")
+
+    @admin.action(description="Mark selected orders as Shipped")
+    def action_mark_shipped(self, request, queryset):
+        self._run_fulfilment_action(request, queryset, Order.Status.SHIPPED, "Shipped")
+
+    @admin.action(description="Mark selected orders as Delivered")
+    def action_mark_delivered(self, request, queryset):
+        self._run_fulfilment_action(request, queryset, Order.Status.DELIVERED, "Delivered")
+
+    @admin.action(description="Mark selected orders as Closed")
+    def action_mark_closed(self, request, queryset):
+        self._run_fulfilment_action(request, queryset, Order.Status.CLOSED, "Closed")
 
     def has_add_permission(self, request) -> bool:
         return False

@@ -350,3 +350,30 @@ class OrderStatusHistory(models.Model):
 
     def __str__(self) -> str:
         return f"{self.order.order_reference}: {self.old_status or 'new'} -> {self.new_status}"
+
+
+class ShipmentRecord(models.Model):
+    """Domestic India fulfilment and shipping tracking details recorded by creator (FR-065)."""
+
+    order = models.OneToOneField(
+        Order,
+        on_delete=models.CASCADE,
+        related_name="shipment",
+    )
+    carrier_name = models.CharField(max_length=120, blank=True)
+    tracking_number = models.CharField(max_length=120, blank=True)
+    tracking_url = models.URLField(blank=True)
+    dispatched_at = models.DateTimeField(null=True, blank=True)
+    delivered_at = models.DateTimeField(null=True, blank=True)
+    notes = models.TextField(blank=True)
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="updated_shipments",
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self) -> str:
+        return f"Shipment for {self.order.order_reference}"

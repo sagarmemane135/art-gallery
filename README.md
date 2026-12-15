@@ -3,7 +3,7 @@
 Documentation-first Django e-commerce project for a creator-led art gallery.
 
 ## Current stage
-Milestone **M8** (Orders & Quote Lifecycle: order request submission with immutable address/item snapshots, creator-issued versioned quotes with adjustable 72h expiry & stock reservation/release, customer quote approve/reject, and status timeline) is implemented and ready for owner acceptance before starting M9.
+Milestone **M9** (Shipping tracking, controlled post-verification fulfilment transitions, admin-configurable UPI QR/intent & bank transfer instructions, and manual creator payment verification with stock deduction) is implemented and ready for owner acceptance before starting M10.
 
 ## Local setup
 1. Create and activate the virtual environment (Python 3.12+):
