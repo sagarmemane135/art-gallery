@@ -3,6 +3,7 @@
 All notable project changes should be recorded here.
 
 ## Unreleased
+- **M5 Mobile Polish & UI Rule:** Refactored storefront header to a single-row mobile-first Alpine.js hamburger menu, updated gallery filter bar to a clean responsive grid (`search` full-width on mobile, `sort` + `Apply` aligned below), and added mandatory live-browser mobile/desktop responsiveness verification to `.agents/rules/ui-ux.md` and `.agents/workflows/test-feature.md`.
 - **M5 (Storefront & Product Discovery):** Built designed creator-gallery homepage (`/`), public gallery (`/gallery/` & `/gallery/category/<slug>/`) with category pills, search, sorting, pagination, and HTMX partial updates, and artwork detail pages (`/gallery/artwork/<slug>/`) with Alpine.js gallery thumbnails, frame-option price preview, sellable stock badges, and seller-quote messaging; added M5 storefront integration tests.
 - **M4 (Images & Inventory):** Added `ProductImage` with Pillow server-side JPEG/PNG/WebP validation, EXIF stripping, UUID paths, and mobile `accept="image/*"` admin inline; implemented `apps.inventory` (`InventoryItem`, `StockMovement`, and transactional `adjust`/`reserve`/`release`/`deduct` services enforcing `D-030`) with Unfold admin and sidebar navigation; added 9 new unit/integration tests.
 - Recorded `D-030` (stock reservation policy: reserve on quote issuance, deduct on verified payment, release on rejection/expiry).
