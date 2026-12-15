@@ -12,10 +12,19 @@ Phase 1 is a server-rendered Django application using Django Templates, HTMX, an
 - HTMX endpoints should return focused HTML fragments, not duplicate business logic.
 - Business rules belong in service/domain functions shared by normal and HTMX views.
 
-## 3. Implemented routes (M1)
+## 3. Implemented routes (M1–M2)
 - `GET /` (`core:home`): Public landing placeholder using base mobile-first template (`Django Templates + HTMX + Alpine.js`).
 - `GET /health/` (`core:health`): Public JSON readiness check (`{"status": "ok"}`) verifying database connectivity.
 - `/admin/`: Django Unfold administration interface (authentication required; anonymous requests redirect to `/admin/login/`).
+- `GET/POST /accounts/register/` (`accounts:register`): Customer registration with disposable-email blocking, rate limiting, and signed verification email.
+- `GET /accounts/verification-sent/` (`accounts:verification_sent`): Post-registration confirmation page.
+- `GET /accounts/verify-email/<uidb64>/<token>/` (`accounts:verify_email`): Signed email verification endpoint (24h default expiry).
+- `GET/POST /accounts/resend-verification/` (`accounts:resend_verification`): Rate-limited, non-enumerating verification resend.
+- `GET/POST /accounts/login/` (`accounts:login`): Email/password sign-in (blocks unverified emails; rate-limited).
+- `POST /accounts/logout/` (`accounts:logout`): CSRF-protected POST-only sign-out.
+- `/accounts/password-reset/` flow (`accounts:password_reset`, `password_reset_done`, `password_reset_confirm`, `password_reset_complete`): Standard Django password reset views.
+- `GET/POST /accounts/profile/` (`accounts:profile`): Authenticated customer profile update (`display_name`, optional `phone_number`, optional `whatsapp_number`).
+- `GET /accounts/addresses/` (`accounts:address_list`), `GET/POST /accounts/addresses/new/` (`accounts:address_create`), `GET/POST /accounts/addresses/<id>/edit/` (`accounts:address_edit`), `POST /accounts/addresses/<id>/delete/` (`accounts:address_delete`), `POST /accounts/addresses/<id>/set-default/` (`accounts:address_set_default`): Strictly owner-scoped India delivery address CRUD.
 
 ## 4. Candidate interaction endpoints (upcoming milestones)
 These are conceptual routes, not a mandate to implement all endpoints immediately:

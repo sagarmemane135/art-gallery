@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Saved delivery addresses — Art Gallery{% endblock %}
+
+{% block content %}
+<section>
+    <div class="section-header">
+        <h1>Saved delivery addresses</h1>
+        <a href="{% url 'accounts:address_create' %}" class="btn btn-primary">Add address</a>
+    </div>
+    <p class="help-text">Phase 1 supports delivery within India.</p>
+
+    {% if addresses %}
+        <div class="address-grid">
+            {% for address in addresses %}
+                <article class="address-card">
+                    <div>
+                        {% if address.is_default %}
+                            <span class="badge-default">Default</span>
+                        {% endif %}
+                        <h2>{{ address.recipient_name }}</h2>
+                        <p>
+                            {{ address.address_line_1 }}<br>
+                            {% if address.address_line_2 %}{{ address.address_line_2 }}<br>{% endif %}
+                            {% if address.landmark %}Landmark: {{ address.landmark }}<br>{% endif %}
+                            {{ address.city }}, {{ address.state }} — {{ address.postal_code }}<br>
+                            {{ address.country }}
+                        </p>
+                    </div>
+                    <div class="actions-row">
+                        <a href="{% url 'accounts:address_edit' address.pk %}" class="btn btn-secondary">Edit</a>
+                        {% if not address.is_default %}
+                            <form method="post" action="{% url 'accounts:address_set_default' address.pk %}" class="inline-form">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-secondary">Set default</button>
+                            </form>
+                        {% endif %}
+                        <form method="post" action="{% url 'accounts:address_delete' address.pk %}" class="inline-form">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger">Delete</button>
+                        </form>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card">
+            <p>You have not saved any delivery addresses yet.</p>
+            <a href="{% url 'accounts:address_create' %}" class="btn btn-primary">Add your first address</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

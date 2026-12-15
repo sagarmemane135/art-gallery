@@ -3,6 +3,7 @@
 All notable project changes should be recorded here.
 
 ## Unreleased
+- **M2 (Customer Accounts):** Implemented custom email-authenticated `User` (`AUTH_USER_MODEL = "accounts.User"`), `CustomerProfile` (with optional phone and WhatsApp numbers), `CustomerAddress` (multiple India delivery addresses with single-default invariant), replaceable disposable-email validation, signed email verification required before login, password reset, cache-backed auth rate limiting, Unfold admin registrations, mobile-first templates, and 16 new unit/integration tests (25/25 total passing).
 - Vendored HTMX (`2.0.4`) and Alpine.js (`3.14.9`) locally under `src/static/js/`; recorded M2 decisions for required email verification (`D-027`) and optional phone/WhatsApp fields (`D-028`).
 - **M1 (Foundation):** Scaffolded Django 5.2 modular monolith in `src/`, configured Django Unfold with light green/white theme, SQLite database, local `media/` storage, split `base`/`dev`/`prod` env-driven settings, `apps.core` (`/` and `/health/`), base mobile-first template with HTMX + Alpine.js, and 9 passing M1 integration/config tests.
 - Approved Pillow (`D-026`) for image handling/validation; completed baseline technical approvals for M1.

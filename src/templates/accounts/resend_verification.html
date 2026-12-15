@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Resend verification email — Art Gallery{% endblock %}
+
+{% block content %}
+<section class="card auth-card">
+    <h1>Resend verification email</h1>
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                    <ul class="field-errors">{{ field.errors }}</ul>
+                {% endif %}
+            </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary">Send verification link</button>
+    </form>
+</section>
+{% endblock %}

@@ -24,6 +24,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     # Project apps
     "apps.core",
+    "apps.accounts",
 ]
 
 MIDDLEWARE = [
@@ -92,6 +93,28 @@ _media_root = Path(os.environ.get("DJANGO_MEDIA_ROOT", "media"))
 MEDIA_ROOT = _media_root if _media_root.is_absolute() else REPO_ROOT / _media_root
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+AUTH_USER_MODEL = "accounts.User"
+LOGIN_URL = "accounts:login"
+LOGIN_REDIRECT_URL = "accounts:profile"
+LOGOUT_REDIRECT_URL = "core:home"
+
+DEFAULT_FROM_EMAIL = os.environ.get("DJANGO_DEFAULT_FROM_EMAIL", "no-reply@artgallery.local")
+EMAIL_VERIFICATION_TIMEOUT_SECONDS = int(
+    os.environ.get("DJANGO_EMAIL_VERIFICATION_TIMEOUT_SECONDS", "86400")
+)
+DISPOSABLE_EMAIL_EXTRA_DOMAINS = [
+    d.strip().lower()
+    for d in os.environ.get("DJANGO_DISPOSABLE_EMAIL_EXTRA_DOMAINS", "").split(",")
+    if d.strip()
+]
+
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        "LOCATION": "art-gallery-default-cache",
+    }
+}
 
 # Baseline security headers and cookies
 SESSION_COOKIE_HTTPONLY = True

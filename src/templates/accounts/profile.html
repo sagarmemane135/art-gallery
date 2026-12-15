@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}My profile — Art Gallery{% endblock %}
+
+{% block content %}
+<section class="card auth-card">
+    <div class="section-header">
+        <h1>My profile</h1>
+        <a href="{% url 'accounts:address_list' %}" class="btn btn-secondary">Saved addresses</a>
+    </div>
+    <p class="help-text">Signed in as <strong>{{ user.email }}</strong></p>
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                    <ul class="field-errors">{{ field.errors }}</ul>
+                {% endif %}
+            </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary">Save profile</button>
+    </form>
+</section>
+{% endblock %}

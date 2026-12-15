@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}Verify your email — Art Gallery{% endblock %}
+
+{% block content %}
+<section class="card auth-card">
+    <h1>Check your email</h1>
+    <p>We have sent a verification link to your email address. Open the link to activate sign-in for your account.</p>
+    <p class="help-text">
+        Did not receive the email? <a href="{% url 'accounts:resend_verification' %}">Request a new verification link</a>.
+    </p>
+</section>
+{% endblock %}

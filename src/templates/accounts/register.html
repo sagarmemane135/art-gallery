@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Register — Art Gallery{% endblock %}
+
+{% block content %}
+<section class="card auth-card">
+    <h1>Create your account</h1>
+    <p class="help-text">Registration is required before placing an order. Please use a permanent email address.</p>
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <ul class="non-field-errors">{{ form.non_field_errors }}</ul>
+        {% endif %}
+
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                    <ul class="field-errors">{{ field.errors }}</ul>
+                {% endif %}
+            </div>
+        {% endfor %}
+
+        <button type="submit" class="btn btn-primary">Register</button>
+    </form>
+
+    <p class="help-text">Already have an account? <a href="{% url 'accounts:login' %}">Sign in</a>.</p>
+</section>
+{% endblock %}

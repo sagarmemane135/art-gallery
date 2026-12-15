@@ -5,7 +5,7 @@ This matrix connects requirements to planned components and tests. Update file p
 | Requirement | Planned component | Planned verification | Status |
 |---|---|---|---|
 | FR-001 to FR-005 | storefront | responsive browser tests, catalogue view tests | Not started |
-| FR-010 to FR-015 | accounts | registration, auth, address ownership tests | Not started |
+| FR-010 to FR-015 | accounts (`src/apps/accounts/`) | `tests/unit/test_accounts.py`, `tests/integration/test_m2_accounts.py` — registration, email verification, disposable-email blocking, profile, owner-scoped multiple addresses (FR-010 order gate completed in M6/M8) | Implemented (M2; pending acceptance) |
 | FR-020 to FR-024 | wishlist/orders/inventory | guest local wishlist, auth gate, stock validation tests | Not started |
 | FR-030 to FR-037 | catalog/inventory | admin CRUD, image validation, variant and quantity tests | Not started |
 | FR-040 to FR-043 | orders/customisation | request lifecycle tests | Not started |
@@ -19,7 +19,7 @@ This matrix connects requirements to planned components and tests. Update file p
 | NFR-001 | all UI | mobile browser test suite | Not started |
 | NFR-002 | storefront/media | page and image performance checks | Not started |
 | NFR-003 | security (`src/config/settings/base.py`, `src/config/settings/prod.py`) | `tests/integration/test_m1_foundation.py` (`ProductionSettingsSecurityTests`, `test_admin_requires_authentication`) — baseline config done; feature-level checks ongoing | In progress (M1) |
-| NFR-004 | accounts/orders/payments | privacy/access tests | Not started |
+| NFR-004 | accounts/orders/payments (`src/apps/accounts/views.py`, `services.py`) | `tests/integration/test_m2_accounts.py` (`test_profile_and_multiple_addresses_crud_and_idor_protection`) — account/address privacy verified; orders/payments pending | In progress (M2) |
 | NFR-005 | orders/payments/inventory | transactional and consistency tests | Not started |
 | NFR-006 | project architecture (`src/config/`, `src/apps/core/`) | `tests/integration/test_m1_foundation.py`, `manage.py check` — M1 modular monolith scaffolded | In progress (M1) |
 | NFR-007 | all UI | accessibility checks | Not started |
