@@ -1,0 +1,40 @@
+<div id="gallery-results">
+    {% if products %}
+        <div class="artwork-grid">
+            {% for product in products %}
+                {% include "catalog/partials/product_card.html" with product=product %}
+            {% endfor %}
+        </div>
+
+        {% if page_obj.has_other_pages %}
+            <nav class="pagination" aria-label="Gallery pagination">
+                {% if page_obj.has_previous %}
+                    <a
+                        class="btn btn-secondary"
+                        href="?page={{ page_obj.previous_page_number }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}{% if sort != 'newest' %}&amp;sort={{ sort }}{% endif %}"
+                        hx-get="?page={{ page_obj.previous_page_number }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}{% if sort != 'newest' %}&amp;sort={{ sort }}{% endif %}"
+                        hx-target="#gallery-results"
+                        hx-swap="outerHTML"
+                        hx-push-url="true"
+                    >Previous</a>
+                {% endif %}
+                <span class="pagination-status">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                {% if page_obj.has_next %}
+                    <a
+                        class="btn btn-secondary"
+                        href="?page={{ page_obj.next_page_number }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}{% if sort != 'newest' %}&amp;sort={{ sort }}{% endif %}"
+                        hx-get="?page={{ page_obj.next_page_number }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}{% if sort != 'newest' %}&amp;sort={{ sort }}{% endif %}"
+                        hx-target="#gallery-results"
+                        hx-swap="outerHTML"
+                        hx-push-url="true"
+                    >Next</a>
+                {% endif %}
+            </nav>
+        {% endif %}
+    {% else %}
+        <div class="card">
+            <p>No published artworks matched your current filters.</p>
+            <a href="{% url 'catalog:gallery_list' %}" class="btn btn-secondary">Clear filters</a>
+        </div>
+    {% endif %}
+</div>

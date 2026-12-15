@@ -17,6 +17,7 @@
             <a href="{% url 'core:home' %}" class="brand">Art Gallery</a>
             <nav aria-label="Primary navigation" class="site-nav">
                 <a href="{% url 'core:home' %}">Home</a>
+                <a href="{% url 'catalog:gallery_list' %}">Gallery</a>
                 {% if user.is_authenticated %}
                     <a href="{% url 'accounts:profile' %}">Profile</a>
                     <a href="{% url 'accounts:address_list' %}">Addresses</a>

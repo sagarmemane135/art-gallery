@@ -4,11 +4,58 @@
 
 {% block content %}
 <section class="hero-card">
-    <p class="eyebrow">Creator-Led Art Gallery</p>
-    <h1>Handmade Artworks</h1>
+    <p class="eyebrow">Creator-Led Art Gallery &middot; India</p>
+    <h1>Original Handmade Artworks</h1>
     <p class="lead">
-        Storefront foundation is live. Catalogue browsing, customer accounts,
-        customisation requests, and seller-confirmed quotes will be added in upcoming milestones.
+        Discover original paintings, prints, and customisable pieces crafted by our studio.
+        Every order receives a personal creator quote confirming final shipping and total before payment.
+    </p>
+    <div class="actions-row hero-actions">
+        <a href="{% url 'catalog:gallery_list' %}" class="btn btn-primary">Explore Gallery</a>
+        {% if not user.is_authenticated %}
+            <a href="{% url 'accounts:register' %}" class="btn btn-secondary">Create Account</a>
+        {% endif %}
+    </div>
+</section>
+
+{% if categories %}
+<section class="store-section" aria-labelledby="categories-heading">
+    <div class="section-header">
+        <h2 id="categories-heading">Browse by Category</h2>
+        <a href="{% url 'catalog:gallery_list' %}" class="text-link">View all</a>
+    </div>
+    <div class="category-pills">
+        {% for cat in categories %}
+            <a href="{% url 'catalog:category_detail' cat.slug %}" class="category-pill">{{ cat.name }}</a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<section class="store-section" aria-labelledby="featured-heading">
+    <div class="section-header">
+        <h2 id="featured-heading">Latest Artworks</h2>
+        <a href="{% url 'catalog:gallery_list' %}" class="text-link">See full gallery</a>
+    </div>
+    {% if featured_products %}
+        <div class="artwork-grid">
+            {% for product in featured_products %}
+                {% include "catalog/partials/product_card.html" with product=product %}
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card">
+            <p class="help-text">New handmade artworks will appear here once published by the creator.</p>
+        </div>
+    {% endif %}
+</section>
+
+<section class="info-banner" aria-label="How ordering works">
+    <h2>Transparent Creator-Quoted Ordering</h2>
+    <p>
+        Select an artwork, attach optional framing or customisation notes, and submit an order request.
+        The creator reviews availability and shipping for your Indian delivery address, then shares a
+        clear final quote for your approval before payment.
     </p>
 </section>
 {% endblock %}

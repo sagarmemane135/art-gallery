@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} — Art Gallery{% endblock %}
+
+{% block content %}
+<nav aria-label="Breadcrumb" class="breadcrumb">
+    <a href="{% url 'catalog:gallery_list' %}">Gallery</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% url 'catalog:category_detail' product.category.slug %}">{{ product.category.name }}</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{{ product.name }}</span>
+</nav>
+
+<article class="product-detail-layout">
+    <div
+        class="product-gallery"
+        x-data="{ activeSrc: '{% if images %}{{ images.0.image.url|escapejs }}{% endif %}', activeAlt: '{% if images %}{{ images.0.alt_text|default:product.name|escapejs }}{% else %}{{ product.name|escapejs }}{% endif %}' }"
+    >
+        <div class="product-main-stage">
+            {% if images %}
+                <img :src="activeSrc" :alt="activeAlt" class="product-main-image">
+            {% else %}
+                <div class="artwork-placeholder product-main-placeholder">
+                    <span>No image uploaded yet</span>
+                </div>
+            {% endif %}
+        </div>
+
+        {% if images|length > 1 %}
+            <div class="product-thumbnails" role="list">
+                {% for img in images %}
+                    <button
+                        type="button"
+                        class="thumb-btn"
+                        :class="{ 'thumb-btn-active': activeSrc === '{{ img.image.url|escapejs }}' }"
+                        @click="activeSrc = '{{ img.image.url|escapejs }}'; activeAlt = '{{ img.alt_text|default:product.name|escapejs }}'"
+                    >
+                        <img src="{{ img.image.url }}" alt="{{ img.alt_text|default:product.name }}" loading="lazy">
+                    </button>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+
+    <div
+        class="product-info-panel card"
+        x-data="{ basePrice: {{ product.base_price }}, adjustment: 0, selectedLabel: 'Base artwork (no add-on)' }"
+    >
+        <p class="eyebrow">{{ product.category.name }}</p>
+        <h1>{{ product.name }}</h1>
+
+        <div class="price-display">
+            <span class="price-amount">&#8377;<span x-text="(basePrice + adjustment).toFixed(2)">{{ product.base_price }}</span></span>
+            <span class="help-text" x-text="selectedLabel">Base artwork (no add-on)</span>
+        </div>
+
+        <div class="availability-row">
+            {% if sellable_quantity > 0 %}
+                {% if sellable_quantity <= 3 %}
+                    <span class="stock-badge stock-low">Only {{ sellable_quantity }} available</span>
+                {% else %}
+                    <span class="stock-badge stock-in">In stock ({{ sellable_quantity }} available)</span>
+                {% endif %}
+            {% else %}
+                <span class="stock-badge stock-out">Currently out of stock</span>
+            {% endif %}
+        </div>
+
+        <div class="product-description">
+            {{ product.description|linebreaks }}
+        </div>
+
+        {% if options %}
+            <fieldset class="options-fieldset">
+                <legend>Optional Framing &amp; Adjustments</legend>
+                <label class="option-choice">
+                    <input
+                        type="radio"
+                        name="option_preview"
+                        value=""
+                        checked
+                        @change="adjustment = 0; selectedLabel = 'Base artwork (no add-on)'"
+                    >
+                    <span>No add-on (base artwork only)</span>
+                    <span class="option-delta">+&#8377;0.00</span>
+                </label>
+                {% for opt in options %}
+                    <label class="option-choice">
+                        <input
+                            type="radio"
+                            name="option_preview"
+                            value="{{ opt.pk }}"
+                            @change="adjustment = {{ opt.price_adjustment }}; selectedLabel = '{{ opt.label|escapejs }}: {{ opt.value|escapejs }}'"
+                        >
+                        <span>{{ opt.label }}: {{ opt.value }}</span>
+                        <span class="option-delta">+&#8377;{{ opt.price_adjustment }}</span>
+                    </label>
+                {% endfor %}
+            </fieldset>
+        {% endif %}
+
+        {% if product.is_customisable %}
+            <div class="notice-box">
+                <strong>Customisation available:</strong> You can attach a customisation request when submitting an order request. All customisations are reviewed and confirmed by the creator before pricing is finalized.
+            </div>
+        {% endif %}
+
+        <div class="notice-box">
+            <strong>Seller-confirmed final quote:</strong> Shipping within India depends on destination and packaging. Final shipping and payable total are confirmed by the creator for your approval before payment is due.
+        </div>
+    </div>
+</article>
+{% endblock %}

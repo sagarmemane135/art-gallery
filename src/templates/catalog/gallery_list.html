@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}{% if active_category %}{{ active_category.name }} — {% endif %}Gallery — Art Gallery{% endblock %}
+
+{% block content %}
+<section class="gallery-header">
+    <div>
+        <p class="eyebrow">Handmade Collection</p>
+        <h1>{% if active_category %}{{ active_category.name }}{% else %}Art Gallery{% endif %}</h1>
+        {% if active_category and active_category.description %}
+            <p class="lead">{{ active_category.description }}</p>
+        {% else %}
+            <p class="lead">
+                Browse original artworks. Shipping and final payable totals are confirmed by the creator before payment.
+            </p>
+        {% endif %}
+    </div>
+</section>
+
+<section class="gallery-controls" aria-label="Filter and search artworks">
+    <div class="category-pills">
+        <a
+            href="{% url 'catalog:gallery_list' %}"
+            class="category-pill {% if not active_category %}category-pill-active{% endif %}"
+        >All</a>
+        {% for cat in categories %}
+            <a
+                href="{% url 'catalog:category_detail' cat.slug %}"
+                class="category-pill {% if active_category and active_category.pk == cat.pk %}category-pill-active{% endif %}"
+            >{{ cat.name }}</a>
+        {% endfor %}
+    </div>
+
+    <form
+        method="get"
+        action="{% if active_category %}{% url 'catalog:category_detail' active_category.slug %}{% else %}{% url 'catalog:gallery_list' %}{% endif %}"
+        class="filter-bar"
+        hx-get="{% if active_category %}{% url 'catalog:category_detail' active_category.slug %}{% else %}{% url 'catalog:gallery_list' %}{% endif %}"
+        hx-target="#gallery-results"
+        hx-swap="outerHTML"
+        hx-push-url="true"
+    >
+        <label class="sr-only" for="gallery-search">Search artworks</label>
+        <input
+            id="gallery-search"
+            type="search"
+            name="q"
+            value="{{ query }}"
+            placeholder="Search artworks..."
+        >
+
+        <label class="sr-only" for="gallery-sort">Sort artworks</label>
+        <select id="gallery-sort" name="sort">
+            <option value="newest" {% if sort == "newest" %}selected{% endif %}>Newest first</option>
+            <option value="price_asc" {% if sort == "price_asc" %}selected{% endif %}>Price: low to high</option>
+            <option value="price_desc" {% if sort == "price_desc" %}selected{% endif %}>Price: high to low</option>
+        </select>
+
+        <button type="submit" class="btn btn-primary">Apply</button>
+    </form>
+</section>
+
+{% include "catalog/partials/product_grid.html" %}
+{% endblock %}

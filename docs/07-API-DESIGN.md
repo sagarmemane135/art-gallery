@@ -12,8 +12,11 @@ Phase 1 is a server-rendered Django application using Django Templates, HTMX, an
 - HTMX endpoints should return focused HTML fragments, not duplicate business logic.
 - Business rules belong in service/domain functions shared by normal and HTMX views.
 
-## 3. Implemented routes (M1–M2)
-- `GET /` (`core:home`): Public landing placeholder using base mobile-first template (`Django Templates + HTMX + Alpine.js`).
+## 3. Implemented routes (M1–M5)
+- `GET /` (`core:home`): Public creator-gallery homepage with active category links and featured published artworks.
+- `GET /gallery/` (`catalog:gallery_list`): Public published catalogue with search (`?q=`), sorting (`?sort=newest|price_asc|price_desc`), pagination, and HTMX partial grid swap (`HX-Request: true`).
+- `GET /gallery/category/<slug>/` (`catalog:category_detail`): Category-filtered published catalogue (404 for inactive/missing categories).
+- `GET /gallery/artwork/<slug>/` (`catalog:product_detail`): Published artwork detail page with image gallery, frame/option price preview, sellable stock status, and seller-quote notice (404 for draft/unpublished/archived/inactive-category artworks).
 - `GET /health/` (`core:health`): Public JSON readiness check (`{"status": "ok"}`) verifying database connectivity.
 - `/admin/`: Django Unfold administration interface (authentication required; anonymous requests redirect to `/admin/login/`).
 - `GET/POST /accounts/register/` (`accounts:register`): Customer registration with disposable-email blocking, rate limiting, and signed verification email.

@@ -1,0 +1,39 @@
+<article class="artwork-card">
+    <a href="{% url 'catalog:product_detail' product.slug %}" class="artwork-thumb-link">
+        {% with primary_img=product.images.all.0 %}
+            {% if primary_img %}
+                <img
+                    src="{{ primary_img.image.url }}"
+                    alt="{{ primary_img.alt_text|default:product.name }}"
+                    class="artwork-thumb"
+                    loading="lazy"
+                >
+            {% else %}
+                <div class="artwork-thumb artwork-placeholder" aria-hidden="true">
+                    <span>Artwork preview</span>
+                </div>
+            {% endif %}
+        {% endwith %}
+    </a>
+    <div class="artwork-card-body">
+        <p class="artwork-category">{{ product.category.name }}</p>
+        <h3 class="artwork-title">
+            <a href="{% url 'catalog:product_detail' product.slug %}">{{ product.name }}</a>
+        </h3>
+        <div class="artwork-meta-row">
+            <p class="artwork-price">&#8377;{{ product.base_price }}</p>
+            {% if product.inventory and product.inventory.sellable_quantity > 0 %}
+                {% if product.inventory.sellable_quantity <= 3 %}
+                    <span class="stock-badge stock-low">Only {{ product.inventory.sellable_quantity }} left</span>
+                {% else %}
+                    <span class="stock-badge stock-in">In stock</span>
+                {% endif %}
+            {% else %}
+                <span class="stock-badge stock-out">Out of stock</span>
+            {% endif %}
+        </div>
+        {% if product.options.all %}
+            <p class="help-text">Optional framing/add-ons available</p>
+        {% endif %}
+    </div>
+</article>

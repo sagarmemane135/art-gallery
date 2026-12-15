@@ -3,7 +3,7 @@
 Documentation-first Django e-commerce project for a creator-led art gallery.
 
 ## Current stage
-Milestone **M4** (Product image uploads with Pillow validation/EXIF stripping, mobile camera/gallery support, and transactional quantity-based inventory with stock movement auditing) is implemented and ready for owner acceptance before starting M5.
+Milestone **M5** (Mobile-first public storefront, designed homepage, HTMX-enhanced gallery filtering/search/sorting, and artwork detail pages with Alpine.js image & frame-option preview) is implemented and ready for owner acceptance before starting M6.
 
 ## Local setup
 1. Create and activate the virtual environment (Python 3.12+):

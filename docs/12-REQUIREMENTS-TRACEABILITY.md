@@ -4,7 +4,7 @@ This matrix connects requirements to planned components and tests. Update file p
 
 | Requirement | Planned component | Planned verification | Status |
 |---|---|---|---|
-| FR-001 to FR-005 | storefront | responsive browser tests, catalogue view tests | Not started |
+| FR-001 to FR-005 | storefront (`src/apps/core/views.py`, `src/apps/catalog/views.py`, `src/templates/catalog/`, `src/static/css/site.css`) | `tests/integration/test_m5_storefront.py` — responsive homepage, published-only gallery, category/search/sort/HTMX partial, and artwork detail | Implemented (M5; pending acceptance) |
 | FR-010 to FR-015 | accounts (`src/apps/accounts/`) | `tests/unit/test_accounts.py`, `tests/integration/test_m2_accounts.py` — registration, email verification, disposable-email blocking, profile, owner-scoped multiple addresses (FR-010 order gate completed in M6/M8) | Implemented (M2; pending acceptance) |
 | FR-020 to FR-024 | wishlist/orders/inventory | guest local wishlist, auth gate, stock validation tests | Not started |
 | FR-030 to FR-037 | catalog/inventory (`src/apps/catalog/`, `src/apps/inventory/`) | `tests/unit/test_catalog.py`, `tests/unit/test_media_and_inventory.py`, `tests/integration/test_m3_catalog_admin.py`, `tests/integration/test_m4_images_inventory_admin.py` — CRUD, Pillow image validation/EXIF stripping, mobile `accept="image/*"`, no video uploads, frame options, and quantity-based stock implemented | Implemented (M3–M4; pending acceptance) |

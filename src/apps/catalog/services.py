@@ -3,8 +3,9 @@ from decimal import Decimal
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.db.models import Prefetch, Q, QuerySet
 
-from .models import CatalogPriceAuditLog, Product, ProductOption
+from .models import CatalogPriceAuditLog, Category, Product, ProductImage, ProductOption
 
 
 def calculate_effective_price(product: Product, option: ProductOption | None = None) -> Decimal:
@@ -99,3 +100,52 @@ def archive_product(product: Product) -> Product:
     product.publication_status = Product.PublicationStatus.ARCHIVED
     product.save(update_fields=["publication_status", "updated_at"])
     return product
+
+
+def active_categories_queryset() -> QuerySet[Category]:
+    """Return active categories ordered for storefront navigation."""
+    return Category.objects.filter(is_active=True).order_by("display_order", "name")
+
+
+def published_products_queryset(
+    *,
+    category: Category | None = None,
+    query: str = "",
+    sort: str = "newest",
+) -> QuerySet[Product]:
+    """Return published products in active categories with prefetched images, options, and stock."""
+    qs = (
+        Product.objects.filter(
+            publication_status=Product.PublicationStatus.PUBLISHED,
+            category__is_active=True,
+        )
+        .select_related("category", "inventory")
+        .prefetch_related(
+            Prefetch("images", queryset=ProductImage.objects.order_by("-is_primary", "display_order", "id")),
+            Prefetch(
+                "options",
+                queryset=ProductOption.objects.filter(is_active=True).order_by(
+                    "display_order", "label", "value"
+                ),
+            ),
+        )
+    )
+    if category is not None:
+        qs = qs.filter(category=category)
+
+    cleaned_query = (query or "").strip()
+    if cleaned_query:
+        qs = qs.filter(
+            Q(name__icontains=cleaned_query)
+            | Q(description__icontains=cleaned_query)
+            | Q(category__name__icontains=cleaned_query)
+        )
+
+    if sort == "price_asc":
+        qs = qs.order_by("base_price", "-created_at")
+    elif sort == "price_desc":
+        qs = qs.order_by("-base_price", "-created_at")
+    else:
+        qs = qs.order_by("-created_at")
+
+    return qs
