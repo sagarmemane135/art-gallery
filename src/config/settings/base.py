@@ -1,0 +1,124 @@
+"""Base Django settings for Art Gallery.
+
+Environment-specific settings live in `config.settings.dev` and `config.settings.prod`.
+"""
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+# src/ directory and repository root
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
+REPO_ROOT = BASE_DIR.parent
+
+load_dotenv(REPO_ROOT / ".env")
+
+INSTALLED_APPS = [
+    # Django Unfold must be loaded before django.contrib.admin
+    "unfold",
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+    # Project apps
+    "apps.core",
+]
+
+MIDDLEWARE = [
+    "django.middleware.security.SecurityMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+]
+
+ROOT_URLCONF = "config.urls"
+
+TEMPLATES = [
+    {
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [BASE_DIR / "templates"],
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.debug",
+                "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
+            ],
+        },
+    },
+]
+
+WSGI_APPLICATION = "config.wsgi.application"
+ASGI_APPLICATION = "config.asgi.application"
+
+# Database (D-021: SQLite initially; keep ORM portable for future PostgreSQL migration)
+_sqlite_path = Path(os.environ.get("DJANGO_SQLITE_PATH", "db.sqlite3"))
+if not _sqlite_path.is_absolute():
+    _sqlite_path = REPO_ROOT / _sqlite_path
+
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.sqlite3",
+        "NAME": _sqlite_path,
+    }
+}
+
+AUTH_PASSWORD_VALIDATORS = [
+    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
+    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+]
+
+LANGUAGE_CODE = "en-us"
+TIME_ZONE = os.environ.get("DJANGO_TIME_ZONE", "Asia/Kolkata")
+USE_I18N = True
+USE_TZ = True
+
+# Static and Media files (D-022: local folder media storage initially)
+STATIC_URL = "/static/"
+STATICFILES_DIRS = [BASE_DIR / "static"]
+_static_root = Path(os.environ.get("DJANGO_STATIC_ROOT", "staticfiles"))
+STATIC_ROOT = _static_root if _static_root.is_absolute() else REPO_ROOT / _static_root
+
+MEDIA_URL = "/media/"
+_media_root = Path(os.environ.get("DJANGO_MEDIA_ROOT", "media"))
+MEDIA_ROOT = _media_root if _media_root.is_absolute() else REPO_ROOT / _media_root
+
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# Baseline security headers and cookies
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SAMESITE = "Lax"
+X_FRAME_OPTIONS = "DENY"
+SECURE_CONTENT_TYPE_NOSNIFF = True
+
+# Django Unfold configuration (D-023; light green & white palette per UI/UX guidelines)
+UNFOLD = {
+    "SITE_TITLE": "Art Gallery Admin",
+    "SITE_HEADER": "Art Gallery",
+    "SITE_SUBHEADER": "Creator Administration",
+    "THEME": "light",
+    "COLORS": {
+        "primary": {
+            "50": "240 253 244",
+            "100": "220 252 231",
+            "200": "187 247 208",
+            "300": "134 239 172",
+            "400": "74 222 128",
+            "500": "34 197 94",
+            "600": "22 163 74",
+            "700": "21 128 61",
+            "800": "22 101 52",
+            "900": "20 83 45",
+            "950": "5 46 22",
+        },
+    },
+}

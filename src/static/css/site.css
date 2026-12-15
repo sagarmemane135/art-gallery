@@ -1,0 +1,144 @@
+:root {
+    --color-bg: #ffffff;
+    --color-surface: #f0fdf4;
+    --color-border: #bbf7d0;
+    --color-primary: #15803d;
+    --color-primary-dark: #166534;
+    --color-text: #14281d;
+    --color-muted: #4b6355;
+    --radius: 12px;
+    --max-width: 1080px;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: var(--color-text);
+    background-color: var(--color-bg);
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    background: var(--color-primary);
+    color: #ffffff;
+    padding: 0.75rem 1rem;
+    z-index: 100;
+}
+
+.skip-link:focus {
+    left: 1rem;
+    top: 1rem;
+}
+
+.container {
+    width: 100%;
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+.site-header {
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-bg);
+}
+
+.header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 4rem;
+    gap: 1rem;
+}
+
+.brand {
+    font-weight: 700;
+    font-size: 1.125rem;
+    color: var(--color-primary-dark);
+    text-decoration: none;
+}
+
+.site-nav a {
+    color: var(--color-text);
+    text-decoration: none;
+    padding: 0.5rem 0.75rem;
+    border-radius: 8px;
+}
+
+.site-nav a:hover,
+.site-nav a:focus-visible {
+    background-color: var(--color-surface);
+    color: var(--color-primary-dark);
+}
+
+.main-content {
+    flex: 1;
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+}
+
+.hero-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: 1.75rem;
+}
+
+.eyebrow {
+    margin: 0 0 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-primary);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.hero-card h1 {
+    margin: 0 0 0.75rem;
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+    line-height: 1.2;
+}
+
+.lead {
+    margin: 0;
+    color: var(--color-muted);
+    max-width: 60ch;
+}
+
+.messages {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1.25rem;
+}
+
+.message {
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    margin-bottom: 0.5rem;
+}
+
+.site-footer {
+    border-top: 1px solid var(--color-border);
+    padding: 1.25rem 0;
+    color: var(--color-muted);
+    font-size: 0.875rem;
+}
+
+a:focus-visible,
+button:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}

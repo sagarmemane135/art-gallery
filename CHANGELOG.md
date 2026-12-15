@@ -1,0 +1,18 @@
+# Changelog
+
+All notable project changes should be recorded here.
+
+## Unreleased
+- Vendored HTMX (`2.0.4`) and Alpine.js (`3.14.9`) locally under `src/static/js/`; recorded M2 decisions for required email verification (`D-027`) and optional phone/WhatsApp fields (`D-028`).
+- **M1 (Foundation):** Scaffolded Django 5.2 modular monolith in `src/`, configured Django Unfold with light green/white theme, SQLite database, local `media/` storage, split `base`/`dev`/`prod` env-driven settings, `apps.core` (`/` and `/health/`), base mobile-first template with HTMX + Alpine.js, and 9 passing M1 integration/config tests.
+- Approved Pillow (`D-026`) for image handling/validation; completed baseline technical approvals for M1.
+- Approved Django Unfold (`D-023`), modular monolith (`D-024`), and Docker-compatible env-based packaging (`D-025`) in the decision log.
+- Approved initial database as SQLite (`D-021`) and initial media storage as local folder (`D-022`); updated decision log, architecture, deployment, overview, and SRS docs.
+- Created the initial documentation baseline.
+- Recorded the creator-led Phase 1 business model and known constraints.
+- Marked hosting, database final approval, and some recovered questionnaire details as unresolved where evidence is incomplete.
+
+## Changelog rules
+- Add entries under `Unreleased` during development.
+- Use dated/versioned headings when a release is made.
+- Mention user-visible changes, migrations, security changes, and known breaking changes.

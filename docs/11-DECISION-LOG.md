@@ -1,0 +1,121 @@
+# 11. Decision Log
+
+This log separates user-confirmed business decisions from technical recommendations and unresolved details. Do not treat a recommendation as approved merely because it appears in this repository.
+
+## A. User-confirmed decisions
+
+| ID | Decision | Status |
+|---|---|---|
+| D-001 | Initial operation is by one creator/seller; future seller collaboration may be considered | Approved |
+| D-002 | Customer customisation requests are required | Approved |
+| D-003 | Customer must register/sign in before purchase/order submission; guest wishlist may be local | Approved |
+| D-004 | Shipping amount may depend on location or combined factors; final amount is confirmed by seller | Approved |
+| D-005 | Seller may automate confirmation only where feasible; otherwise manual confirmation is acceptable | Approved |
+| D-006 | Some products need quantity stock because multiple copies of an artwork may exist | Approved |
+| D-007 | Email/password account; block disposable email; allow multiple saved delivery addresses | Approved |
+| D-008 | Cancellations/refunds/returns are later scope; WhatsApp support is the initial customer-support path | Approved |
+| D-009 | Video uploads are excluded initially | Approved |
+| D-010 | Include useful initial business analytics | Approved |
+| D-011 | Desired storefront direction is modern handmade-art marketplace style | Approved |
+| D-012 | No general homepage builder is required | Approved |
+| D-013 | Initially only creator submits/approves listings; future seller permissions may be limited | Approved |
+| D-014 | Shipping is handled through a generic/manual seller-confirmation approach initially | Approved |
+| D-015 | Every order uses the seller-confirmed quote approach because shipping may vary; customer approves final amount | Approved |
+| D-016 | Phase 1 payments: UPI QR/intent and bank transfer; gateway later | Approved |
+| D-017 | India initially; international shipping later | Approved |
+| D-018 | GST/invoice settings should be configurable | Approved |
+| D-019 | Frontend direction: Django Templates + HTMX + Alpine.js | Approved |
+| D-020 | WhatsApp notifications/support are desired, subject to integration feasibility and requirements | Approved with feasibility caveat |
+| D-021 | Use SQLite as the initial database (keep Django ORM portable for a future PostgreSQL migration if needed) | Approved |
+| D-022 | Store media uploads in a local folder (`MEDIA_ROOT`) initially (keep Django storage backend swappable for future object storage) | Approved |
+| D-023 | Use Django Unfold for the administration interface (R-001) | Approved |
+| D-024 | Use a Django modular monolith architecture (R-003) | Approved |
+| D-025 | Keep deployment configuration Docker-compatible via environment variables; defer container/hosting manifests until hosting (U-001) is selected (R-005) | Approved |
+| D-026 | Use Pillow for Django `ImageField`, upload validation, EXIF stripping, and image optimization (R-004) | Approved |
+| D-027 | Require email verification during customer registration from M2 onward (console backend in dev; SMTP/provider configured via env when selected in U-007) | Approved |
+| D-028 | Support optional phone number and optional WhatsApp number on `CustomerProfile` | Approved |
+
+## B. Technical recommendations, not yet owner-approved
+
+| ID | Recommendation | Status |
+|---|---|---|
+| R-001 | Use Django Unfold for administration | Approved (D-023) |
+| R-002 | Use PostgreSQL | Superseded for initial phase by D-021 (SQLite approved initially; keep ORM portable) |
+| R-003 | Use a modular monolith rather than microservices | Approved (D-024) |
+| R-004 | Use Pillow for image processing | Approved (D-026) |
+| R-005 | Use Docker-compatible deployment packaging | Approved (D-025; env-driven config now, container files deferred until hosting is chosen) |
+
+## C. Unresolved decisions
+| ID | Question | Why it matters |
+|---|---|---|
+| U-001 | Hosting provider, region, and deployment model | Cost, backups, media, operations |
+| U-003 | Exact shipping calculation inputs/rules | Quote form and customer-facing breakdown |
+| U-004 | Stock reservation timing and expiry | Prevent overselling |
+| U-005 | Quote expiry and revision policy | Order workflow |
+| U-006 | Exact tax/GST treatment, registration details, and invoice wording | Avoid incorrect tax claims |
+| U-007 | Email provider and verification/reset flow | Account security and notifications |
+| U-008 | Whether WhatsApp means click-to-chat only, automated notifications, or both | Provider, credentials, cost, templates |
+| U-009 | Customisation attachment types, limits, and retention | Upload/security design |
+| U-010 | Exact product taxonomy and variant dimensions | Catalogue schema |
+| U-012 | Guest wishlist merge after registration | User experience and storage |
+
+## D. Questionnaire references needing source-text recovery
+Earlier answers included `Q1 = a,b,c` and `Q6 = D`, but the exact question wording and option labels are not present in the recovered decision notes. Their meaning must not be guessed. The owner can supply the original question text later; until then, no requirement should be derived from those letters.
+
+## E. Decision Records
+
+### D-021: Initial Database — SQLite
+- **Date:** 2026-12-15
+- **Context/problem:** Need an approved database engine before Milestone M1 setup (`R-002`, `U-011`).
+- **Options considered:** PostgreSQL (recommended default) vs. SQLite for initial operation.
+- **Decision:** Use SQLite initially. Keep queries ORM-based and portable so migrating to PostgreSQL later requires minimal code changes. Note that SQLite concurrency limits must be respected when implementing stock/order transactions.
+- **Decision owner:** Project Owner
+- **Impacted documents/requirements:** `00-PROJECT-OVERVIEW.md`, `01-SRS.md`, `02-ARCHITECTURE.md`, `03-DATABASE-DESIGN.md`, `08-DEPLOYMENT.md`, `NFR-005`, `NFR-008`, `NFR-010`
+- **Status:** Approved
+
+### D-022: Initial Media Storage — Local Folder
+- **Date:** 2026-12-15
+- **Context/problem:** Need an approved media storage approach for product images and uploaded files (`U-002`).
+- **Options considered:** Cloud object storage vs. local filesystem folder.
+- **Decision:** Store media files in a local folder (`MEDIA_ROOT`) initially. Keep storage access behind Django's `FileField`/`ImageField` storage API so object storage can be introduced later without rewriting models/views. If deployed to production on local disk, ensure persistent storage and backups are configured.
+- **Decision owner:** Project Owner
+- **Impacted documents/requirements:** `02-ARCHITECTURE.md`, `06-SECURITY.md`, `08-DEPLOYMENT.md`, `FR-032`, `NFR-008`
+- **Status:** Approved
+
+### D-023 / D-024 / D-025: Admin, Architecture Style, and Packaging
+- **Date:** 2026-12-15
+- **Context/problem:** Confirm baseline technical recommendations (`R-001`, `R-003`, `R-005`) before starting Milestone M1.
+- **Options considered:** Django Unfold vs. default/custom admin; modular monolith vs. distributed services; Docker-compatible env-based config now vs. immediate containerization.
+- **Decision:** Approved Django Unfold (`D-023`), Django modular monolith (`D-024`), and Docker-compatible environment-driven configuration with container/hosting files deferred until `U-001` is decided (`D-025`).
+- **Decision owner:** Project Owner
+- **Impacted documents/requirements:** `02-ARCHITECTURE.md`, `08-DEPLOYMENT.md`, `FR-100`, `NFR-006`, `NFR-008`
+- **Status:** Approved
+
+### D-026: Image Processing — Pillow
+- **Date:** 2026-12-15
+- **Context/problem:** Django `ImageField` and upload validation/EXIF stripping require an imaging library (`R-004`).
+- **Options considered:** Pillow (Django standard) vs. external image service.
+- **Decision:** Use Pillow for `ImageField` support, image content/dimension validation, EXIF metadata stripping, and mobile optimization.
+- **Decision owner:** Project Owner
+- **Impacted documents/requirements:** `02-ARCHITECTURE.md`, `06-SECURITY.md`, `FR-032`, `NFR-002`, `NFR-003`
+- **Status:** Approved
+
+### D-027 / D-028: Customer Registration Email Verification and Optional Phone/WhatsApp
+- **Date:** 2026-12-15
+- **Context/problem:** Needed to confirm M2 account onboarding requirements before implementing Milestone M2 (`U-007`, `03-DATABASE-DESIGN.md`).
+- **Options considered:** Immediate login vs. email verification required; email-only profile vs. optional phone/WhatsApp fields.
+- **Decision:** Customer registration requires email verification from M2 onward (using Django's console email backend in local development and env-configurable SMTP for production until a specific email provider is selected). `CustomerProfile` includes optional `phone_number` and `whatsapp_number` fields.
+- **Decision owner:** Project Owner
+- **Impacted documents/requirements:** `03-DATABASE-DESIGN.md`, `04-BUSINESS-WORKFLOWS.md`, `FR-011`, `FR-013`, `NFR-003`
+- **Status:** Approved
+
+## F. Change control
+For every new decision record:
+- ID
+- Date
+- Context/problem
+- Options considered
+- Decision
+- Decision owner
+- Impacted requirement IDs/documents
+- Status (proposed/approved/rejected/superseded)
