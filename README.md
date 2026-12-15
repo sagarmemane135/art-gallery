@@ -3,7 +3,7 @@
 Documentation-first Django e-commerce project for a creator-led art gallery.
 
 ## Current stage
-Milestone **M12** (Failure-isolated transactional email notifications for key order lifecycle events, masked `NotificationLog` audit table, WhatsApp click-to-chat & order-specific support links, and WhatsApp automation adapter stub) is implemented and ready for owner acceptance before final **M13** QA & security readiness.
+Phase 1 Milestones **M1–M13** are implemented and verified (66 automated unit, integration, and end-to-end tests + `manage.py check --deploy` + live Chrome mobile/desktop responsiveness checks). Ready for final owner launch sign-off once hosting (`U-001`) and production email (`U-007`) are selected.
 
 ## Local setup
 1. Create and activate the virtual environment (Python 3.12+):
