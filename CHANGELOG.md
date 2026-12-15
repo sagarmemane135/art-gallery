@@ -3,6 +3,8 @@
 All notable project changes should be recorded here.
 
 ## Unreleased
+- **M3 (Catalogue):** Implemented `apps.catalog` (`Category`, `Product`, `ProductOption` with non-negative `price_adjustment` on top of `base_price`, and `CatalogPriceAuditLog`), server-side price/publication services, Django Unfold admin with inline options, publish/unpublish/archive actions, and sidebar navigation, plus 9 new unit/integration tests.
+- Recorded `D-029` (product pricing uses `base_price` + optional non-negative `price_adjustment` for options like framing; no size variants; products may have zero options).
 - **M2 (Customer Accounts):** Implemented custom email-authenticated `User` (`AUTH_USER_MODEL = "accounts.User"`), `CustomerProfile` (with optional phone and WhatsApp numbers), `CustomerAddress` (multiple India delivery addresses with single-default invariant), replaceable disposable-email validation, signed email verification required before login, password reset, cache-backed auth rate limiting, Unfold admin registrations, mobile-first templates, and 16 new unit/integration tests (25/25 total passing).
 - Vendored HTMX (`2.0.4`) and Alpine.js (`3.14.9`) locally under `src/static/js/`; recorded M2 decisions for required email verification (`D-027`) and optional phone/WhatsApp fields (`D-028`).
 - **M1 (Foundation):** Scaffolded Django 5.2 modular monolith in `src/`, configured Django Unfold with light green/white theme, SQLite database, local `media/` storage, split `base`/`dev`/`prod` env-driven settings, `apps.core` (`/` and `/health/`), base mobile-first template with HTMX + Alpine.js, and 9 passing M1 integration/config tests.

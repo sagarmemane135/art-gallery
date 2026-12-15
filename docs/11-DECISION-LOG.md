@@ -34,6 +34,7 @@ This log separates user-confirmed business decisions from technical recommendati
 | D-026 | Use Pillow for Django `ImageField`, upload validation, EXIF stripping, and image optimization (R-004) | Approved |
 | D-027 | Require email verification during customer registration from M2 onward (console backend in dev; SMTP/provider configured via env when selected in U-007) | Approved |
 | D-028 | Support optional phone number and optional WhatsApp number on `CustomerProfile` | Approved |
+| D-029 | Products use `base_price` with optional creator-defined options/variants (e.g., framing) priced as a `price_adjustment` on top of `base_price`; no size variants; products may have zero options (`U-010`) | Approved |
 
 ## B. Technical recommendations, not yet owner-approved
 
@@ -56,7 +57,6 @@ This log separates user-confirmed business decisions from technical recommendati
 | U-007 | Email provider and verification/reset flow | Account security and notifications |
 | U-008 | Whether WhatsApp means click-to-chat only, automated notifications, or both | Provider, credentials, cost, templates |
 | U-009 | Customisation attachment types, limits, and retention | Upload/security design |
-| U-010 | Exact product taxonomy and variant dimensions | Catalogue schema |
 | U-012 | Guest wishlist merge after registration | User experience and storage |
 
 ## D. Questionnaire references needing source-text recovery
@@ -107,6 +107,15 @@ Earlier answers included `Q1 = a,b,c` and `Q6 = D`, but the exact question wordi
 - **Decision:** Customer registration requires email verification from M2 onward (using Django's console email backend in local development and env-configurable SMTP for production until a specific email provider is selected). `CustomerProfile` includes optional `phone_number` and `whatsapp_number` fields.
 - **Decision owner:** Project Owner
 - **Impacted documents/requirements:** `03-DATABASE-DESIGN.md`, `04-BUSINESS-WORKFLOWS.md`, `FR-011`, `FR-013`, `NFR-003`
+- **Status:** Approved
+
+### D-029: Product Pricing & Options Model
+- **Date:** 2026-12-15
+- **Context/problem:** Needed to confirm variant/pricing structure before Milestone M3 (`U-010`, `FR-031`, `FR-034`).
+- **Options considered:** Explicit per-variant price (e.g., sizes) vs. `base_price` + option `price_adjustment` (e.g., framing).
+- **Decision:** Products do not have size variants. Each product has a `base_price` (`Decimal`). Creator-defined options/variants (such as frame adjustments) are optional and store a `price_adjustment` (`Decimal`, `>= 0`) added on top of `base_price`. Products may have zero options.
+- **Decision owner:** Project Owner
+- **Impacted documents/requirements:** `03-DATABASE-DESIGN.md`, `FR-031`, `FR-034`
 - **Status:** Approved
 
 ## F. Change control

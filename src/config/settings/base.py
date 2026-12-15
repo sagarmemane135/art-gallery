@@ -5,6 +5,7 @@ Environment-specific settings live in `config.settings.dev` and `config.settings
 import os
 from pathlib import Path
 
+from django.urls import reverse_lazy
 from dotenv import load_dotenv
 
 # src/ directory and repository root
@@ -25,6 +26,7 @@ INSTALLED_APPS = [
     # Project apps
     "apps.core",
     "apps.accounts",
+    "apps.catalog",
 ]
 
 MIDDLEWARE = [
@@ -143,5 +145,45 @@ UNFOLD = {
             "900": "20 83 45",
             "950": "5 46 22",
         },
+    },
+    "SIDEBAR": {
+        "show_search": True,
+        "show_all_applications": False,
+        "navigation": [
+            {
+                "title": "Catalogue",
+                "items": [
+                    {
+                        "title": "Categories",
+                        "link": reverse_lazy("admin:catalog_category_changelist"),
+                    },
+                    {
+                        "title": "Products",
+                        "link": reverse_lazy("admin:catalog_product_changelist"),
+                    },
+                    {
+                        "title": "Price Audit Log",
+                        "link": reverse_lazy("admin:catalog_catalogpriceauditlog_changelist"),
+                    },
+                ],
+            },
+            {
+                "title": "Customers",
+                "items": [
+                    {
+                        "title": "Users",
+                        "link": reverse_lazy("admin:accounts_user_changelist"),
+                    },
+                    {
+                        "title": "Customer Profiles",
+                        "link": reverse_lazy("admin:accounts_customerprofile_changelist"),
+                    },
+                    {
+                        "title": "Delivery Addresses",
+                        "link": reverse_lazy("admin:accounts_customeraddress_changelist"),
+                    },
+                ],
+            },
+        ],
     },
 }
