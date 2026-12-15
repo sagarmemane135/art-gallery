@@ -1,0 +1,15 @@
+Hello,
+
+Your final quote (v{{ quote.version }}) for order {{ order.order_reference }} is ready on {{ store_name }}.
+
+Artwork subtotal: INR {{ quote.items_subtotal }}
+Shipping (India): INR {{ quote.shipping_amount }}
+{% if quote.extra_charges_amount > 0 %}Additional charges: INR {{ quote.extra_charges_amount }}
+{% endif %}{% if quote.tax_amount > 0 %}{{ quote.tax_label_snapshot|default:"GST" }} ({{ quote.tax_rate_percent_snapshot }}%): INR {{ quote.tax_amount }}
+{% endif %}Final payable total: INR {{ quote.total }}
+Valid until: {{ quote.expires_at|date:"d M Y, H:i" }}
+
+Please sign in to your account to approve or reject this quote before payment.
+{% if whatsapp_url %}
+Questions? Contact us on WhatsApp: {{ whatsapp_url }}
+{% endif %}

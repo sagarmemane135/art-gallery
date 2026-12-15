@@ -1,0 +1,8 @@
+Hello,
+
+Your payment for order {{ order.order_reference }} (INR {{ order.grand_total }}) has been manually verified by {{ store_name }}.
+
+Your order receipt/invoice ({{ order.invoice_number|default:order.order_reference }}) is now available in your account under My Orders.
+{% if whatsapp_url %}
+Need help? Contact us on WhatsApp: {{ whatsapp_url }}
+{% endif %}

@@ -40,6 +40,7 @@ This log separates user-confirmed business decisions from technical recommendati
 | D-032 | Customisation requests support an optional customer-uploaded reference image (JPEG/PNG/WebP only, max 5 MB, Pillow content-validated, EXIF-stripped, UUID filename under local media; never served publicly without owner/admin check) (U-009) | Approved |
 | D-033 | Quote expiry & revision policy (U-005): default quote validity is 72 hours (adjustable per quote by creator); expired or rejected quotes release reserved stock; revisions create immutable new versions (`v2`, `v3`, ...) preserving full quote history | Approved |
 | D-034 | Tax/GST invoice configuration (U-006): default to non-GST (`gst_enabled=False`, standard Order Receipt, zero tax claims); admin-configurable toggle, legal name/address, optional GSTIN, tax label/rate, and footer wording, audit-logged on every change | Approved |
+| D-035 | Notifications & WhatsApp scope (U-008): Phase 1 uses transactional email notifications for key order events (with `NotificationLog` and failure isolation per FR-093) plus WhatsApp click-to-chat support and pre-filled order-specific WhatsApp links; paid WhatsApp Business API automation deferred behind a clean adapter | Approved |
 
 ## B. Technical recommendations, not yet owner-approved
 
@@ -57,7 +58,6 @@ This log separates user-confirmed business decisions from technical recommendati
 | U-001 | Hosting provider, region, and deployment model | Cost, backups, media, operations |
 | U-003 | Exact shipping calculation inputs/rules | Quote form and customer-facing breakdown |
 | U-007 | Email provider and verification/reset flow | Account security and notifications |
-| U-008 | Whether WhatsApp means click-to-chat only, automated notifications, or both | Provider, credentials, cost, templates |
 
 ## D. Questionnaire references needing source-text recovery
 Earlier answers included `Q1 = a,b,c` and `Q6 = D`, but the exact question wording and option labels are not present in the recovered decision notes. Their meaning must not be guessed. The owner can supply the original question text later; until then, no requirement should be derived from those letters.
@@ -161,6 +161,15 @@ Earlier answers included `Q1 = a,b,c` and `Q6 = D`, but the exact question wordi
 - **Decision:** Default to non-GST (`gst_enabled=False`, `tax_rate_percent=0.00`, standard Order Receipt with no GST claims). Provide admin-configurable `TaxInvoiceSettings` (enable/disable toggle, business legal name/address, optional GSTIN, tax label, tax percentage, invoice prefix, and owner-supplied footer note) with an immutable audit log. Tax values are snapshotted onto quotes/orders so later config changes never rewrite historical orders.
 - **Decision owner:** Project Owner
 - **Impacted documents/requirements:** `01-SRS.md`, `03-DATABASE-DESIGN.md`, `FR-104`, `FR-105`, `NFR-009`, `NFR-010`
+- **Status:** Approved
+
+### D-035: Phase 1 Notifications & WhatsApp Support Scope
+- **Date:** 2026-12-15
+- **Context/problem:** Needed to confirm whether Phase 1 requires a paid WhatsApp Business API or click-to-chat + email notifications (`U-008`, `FR-090`–`FR-093`, `D-020`).
+- **Options considered:** Paid WhatsApp Business API now vs. transactional email notifications + WhatsApp click-to-chat & order-specific pre-filled support links behind a replaceable notification adapter.
+- **Decision:** Implement transactional email notifications for key order lifecycle events (order submitted, quote issued, payment verified, payment rejected, order shipped) with a `NotificationLog` audit table and strict failure isolation so email delivery failures never corrupt order/payment state. Keep WhatsApp as click-to-chat support with pre-filled order reference links in Phase 1, and structure an adapter interface so automated WhatsApp messaging can be plugged in later if approved.
+- **Decision owner:** Project Owner
+- **Impacted documents/requirements:** `01-SRS.md`, `02-ARCHITECTURE.md`, `07-API-DESIGN.md`, `FR-082`, `FR-090`–`FR-093`
 - **Status:** Approved
 
 ## F. Change control

@@ -15,6 +15,8 @@ from apps.catalog.models import Product, ProductOption
 from apps.catalog.services import calculate_effective_price
 from apps.inventory.models import InventoryItem
 from apps.inventory.services import release_stock, reserve_stock
+from apps.notifications.models import NotificationLog
+from apps.notifications.services import notify_order_event
 from apps.store_settings.models import TaxInvoiceSettings
 
 from .models import (
@@ -342,6 +344,7 @@ def submit_order_request(
     )
 
     OrderPrepItem.objects.filter(customer=profile).delete()
+    notify_order_event(order=order, event_type=NotificationLog.EventType.ORDER_SUBMITTED)
     return order
 
 
@@ -467,6 +470,11 @@ def issue_order_quote(
         note=f"Final quote v{quote.version} issued (INR {quote.total}, valid {validity_hours}h).",
         changed_by=actor,
     )
+    notify_order_event(
+        order=order,
+        event_type=NotificationLog.EventType.QUOTE_ISSUED,
+        quote=quote,
+    )
     return quote
 
 
@@ -589,4 +597,10 @@ def transition_order_fulfilment_status(
         note=(note or f"Status updated to {new_status} by creator.").strip(),
         changed_by=actor,
     )
+    if new_status == Order.Status.SHIPPED:
+        notify_order_event(
+            order=order,
+            event_type=NotificationLog.EventType.ORDER_SHIPPED,
+            shipment=getattr(order, "shipment", None),
+        )
     return order

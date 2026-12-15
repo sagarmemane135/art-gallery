@@ -6,6 +6,8 @@ from django.db import transaction
 from apps.accounts.models import CustomerProfile
 from apps.catalog.media_utils import validate_and_sanitize_image
 from apps.inventory.services import deduct_reserved_stock
+from apps.notifications.models import NotificationLog
+from apps.notifications.services import notify_order_event
 from apps.orders.models import Order, OrderQuote, OrderStatusHistory
 from apps.store_settings.models import TaxInvoiceSettings
 
@@ -137,6 +139,7 @@ def verify_payment_submission(
             note="Payment manually verified by creator.",
             changed_by=verifier,
         )
+        notify_order_event(order=order, event_type=NotificationLog.EventType.PAYMENT_VERIFIED)
     else:
         submission.status = PaymentSubmission.Status.REJECTED
         submission.save(update_fields=["status"])
@@ -150,5 +153,6 @@ def verify_payment_submission(
             note="Submitted payment reference could not be verified; please re-check and submit a valid reference.",
             changed_by=verifier,
         )
+        notify_order_event(order=order, event_type=NotificationLog.EventType.PAYMENT_REJECTED)
 
     return verification

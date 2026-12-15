@@ -1,4 +1,6 @@
 from decimal import Decimal
+import re
+from urllib.parse import urlencode
 
 from django.contrib import admin, messages
 from django.core.exceptions import PermissionDenied, ValidationError
@@ -116,6 +118,7 @@ class OrderAdmin(ModelAdmin):
         "customer",
         "status",
         "issue_quote_link",
+        "customer_whatsapp_link",
         "shipping_recipient_name",
         "shipping_address_line_1",
         "shipping_address_line_2",
@@ -135,7 +138,7 @@ class OrderAdmin(ModelAdmin):
         "updated_at",
     )
     fieldsets = (
-        ("Order Summary", {"fields": ("order_reference", "customer", "status", "issue_quote_link", "stock_reserved")}),
+        ("Order Summary", {"fields": ("order_reference", "customer", "status", "issue_quote_link", "customer_whatsapp_link", "stock_reserved")}),
         (
             "Delivery Address Snapshot",
             {
@@ -225,6 +228,17 @@ class OrderAdmin(ModelAdmin):
             ),
         ]
         return custom + urls
+
+    @admin.display(description="Customer WhatsApp")
+    def customer_whatsapp_link(self, obj: Order) -> str:
+        if not obj.pk or not obj.customer.whatsapp_number:
+            return "Not provided"
+        digits = re.sub(r"\D+", "", obj.customer.whatsapp_number)
+        if not digits:
+            return "Not provided"
+        msg = urlencode({"text": f"Hello, regarding your Art Gallery order {obj.order_reference}:"})
+        url = f"https://wa.me/{digits}?{msg}"
+        return format_html('<a href="{}" target="_blank" rel="noopener">Open WhatsApp chat</a>', url)
 
     @admin.display(description="Final Quote")
     def issue_quote_link(self, obj: Order) -> str:

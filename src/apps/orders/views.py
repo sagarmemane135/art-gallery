@@ -12,7 +12,7 @@ from apps.catalog.models import ProductOption
 from apps.catalog.services import published_products_queryset
 from apps.payments.forms import PaymentSubmissionForm
 from apps.payments.services import get_active_payment_instructions
-from apps.store_settings.models import TaxInvoiceSettings
+from apps.store_settings.models import StoreProfileSettings, TaxInvoiceSettings
 
 from .forms import CustomisationRequestForm, OrderSubmissionForm
 from .models import CustomisationRequest, Order, OrderPrepItem, OrderQuote
@@ -277,6 +277,11 @@ def order_detail_view(request: HttpRequest, order_reference: str) -> HttpRespons
             )
         payment_form = PaymentSubmissionForm()
 
+    store_cfg = StoreProfileSettings.get_solo()
+    order_whatsapp_url = store_cfg.whatsapp_support_url(
+        custom_message=f"Hello! I need help with order {order.order_reference}."
+    )
+
     return render(
         request,
         "orders/order_detail.html",
@@ -289,6 +294,7 @@ def order_detail_view(request: HttpRequest, order_reference: str) -> HttpRespons
             "payment_form": payment_form,
             "payment_submissions": list(order.payment_submissions.all()),
             "shipment": getattr(order, "shipment", None),
+            "order_whatsapp_url": order_whatsapp_url,
         },
     )
 

@@ -1,0 +1,8 @@
+Hello,
+
+We could not verify the payment reference submitted for order {{ order.order_reference }} on {{ store_name }}.
+
+Your approved quote remains active. Please sign in to check your transaction details and submit a corrected reference, or reach out to us for help.
+{% if whatsapp_url %}
+Contact us on WhatsApp: {{ whatsapp_url }}
+{% endif %}

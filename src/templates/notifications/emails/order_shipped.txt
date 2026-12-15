@@ -1,0 +1,12 @@
+Hello,
+
+Good news — your order {{ order.order_reference }} from {{ store_name }} has been shipped!
+{% if shipment and shipment.carrier_name %}
+Carrier: {{ shipment.carrier_name }}
+{% endif %}{% if shipment and shipment.tracking_number %}Tracking number: {{ shipment.tracking_number }}
+{% endif %}{% if shipment and shipment.tracking_url %}Tracking link: {{ shipment.tracking_url }}
+{% endif %}
+You can view the latest status anytime in your account under My Orders.
+{% if whatsapp_url %}
+Need help? Contact us on WhatsApp: {{ whatsapp_url }}
+{% endif %}

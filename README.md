@@ -3,7 +3,7 @@
 Documentation-first Django e-commerce project for a creator-led art gallery.
 
 ## Current stage
-Milestone **M11** (Configurable store profile, homepage copy, WhatsApp click-to-chat support links, and staff-only Unfold Creator Analytics dashboard with verified-only revenue and zero PII) is implemented and ready for owner acceptance before starting M12.
+Milestone **M12** (Failure-isolated transactional email notifications for key order lifecycle events, masked `NotificationLog` audit table, WhatsApp click-to-chat & order-specific support links, and WhatsApp automation adapter stub) is implemented and ready for owner acceptance before final **M13** QA & security readiness.
 
 ## Local setup
 1. Create and activate the virtual environment (Python 3.12+):

@@ -33,6 +33,7 @@ INSTALLED_APPS = [
     "apps.payments",
     "apps.store_settings",
     "apps.analytics",
+    "apps.notifications",
 ]
 
 MIDDLEWARE = [
@@ -214,6 +215,10 @@ UNFOLD = {
                     {
                         "title": "Order Prep Bags",
                         "link": reverse_lazy("admin:orders_orderprepitem_changelist"),
+                    },
+                    {
+                        "title": "Notification Logs",
+                        "link": reverse_lazy("admin:notifications_notificationlog_changelist"),
                     },
                 ],
             },

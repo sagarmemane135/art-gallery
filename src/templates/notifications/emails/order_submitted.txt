@@ -1,0 +1,11 @@
+Hello,
+
+We have received your order request {{ order.order_reference }} on {{ store_name }}.
+
+Estimated artwork subtotal: INR {{ order.items_subtotal_snapshot }}
+Status: Awaiting creator review and final quote (including shipping within India).
+
+No payment is due yet. You will receive another update once the creator shares your final quote for approval.
+{% if whatsapp_url %}
+Need help? Contact us on WhatsApp: {{ whatsapp_url }}
+{% endif %}
