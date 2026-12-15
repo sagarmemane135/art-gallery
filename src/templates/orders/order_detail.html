@@ -268,6 +268,22 @@
                 {% endfor %}
             </ul>
         </section>
+
+        <section class="card">
+            <h2 style="margin-top: 0;">Need Help?</h2>
+            <p class="help-text" style="margin-top: 0;">
+                For questions, order changes, or support regarding <strong>{{ order.order_reference }}</strong>, contact the creator directly.
+            </p>
+            {% if whatsapp_support_url %}
+                <a href="{{ whatsapp_support_url }}" target="_blank" rel="noopener" class="btn btn-secondary" style="width: 100%;">
+                    Contact via WhatsApp Support
+                </a>
+            {% elif store_profile and store_profile.support_email %}
+                <a href="mailto:{{ store_profile.support_email }}" class="btn btn-secondary" style="width: 100%;">
+                    Email {{ store_profile.support_email }}
+                </a>
+            {% endif %}
+        </section>
     </aside>
 </div>
 {% endblock %}

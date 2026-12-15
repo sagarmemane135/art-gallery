@@ -4,11 +4,10 @@
 
 {% block content %}
 <section class="hero-card">
-    <p class="eyebrow">Creator-Led Art Gallery &middot; India</p>
-    <h1>Original Handmade Artworks</h1>
+    <p class="eyebrow">{{ store_profile.hero_eyebrow|default:"Creator-Led Art Gallery · India" }}</p>
+    <h1>{{ store_profile.hero_heading|default:"Original Handmade Artworks" }}</h1>
     <p class="lead">
-        Discover original paintings, prints, and customisable pieces crafted by our studio.
-        Every order receives a personal creator quote confirming final shipping and total before payment.
+        {{ store_profile.hero_subheading|default:"Discover original paintings, prints, and customisable pieces crafted by our studio. Every order receives a personal creator quote confirming final shipping and total before payment." }}
     </p>
     <div class="actions-row hero-actions">
         <a href="{% url 'catalog:gallery_list' %}" class="btn btn-primary">Explore Gallery</a>

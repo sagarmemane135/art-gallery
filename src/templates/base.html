@@ -15,7 +15,7 @@
     <a class="skip-link" href="#main-content">Skip to main content</a>
     <header class="site-header" x-data="{ menuOpen: false }">
         <div class="container header-inner">
-            <a href="{% url 'core:home' %}" class="brand">Art Gallery</a>
+            <a href="{% url 'core:home' %}" class="brand">{{ store_profile.store_name|default:"Art Gallery" }}</a>
 
             <button
                 type="button"
@@ -71,8 +71,13 @@
     </main>
 
     <footer class="site-footer">
-        <div class="container">
-            <p>Creator-led Art Gallery &middot; India</p>
+        <div class="container footer-inner">
+            <p style="margin: 0;">{{ store_profile.store_name|default:"Art Gallery" }} &middot; Creator-led Art Gallery &middot; India</p>
+            {% if whatsapp_support_url %}
+                <a href="{{ whatsapp_support_url }}" target="_blank" rel="noopener" class="text-link">
+                    WhatsApp Support
+                </a>
+            {% endif %}
         </div>
     </footer>
     {% if user.is_authenticated %}

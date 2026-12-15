@@ -3,7 +3,7 @@
 Documentation-first Django e-commerce project for a creator-led art gallery.
 
 ## Current stage
-Milestone **M10** (Configurable Tax/GST & Invoice Settings defaulting to non-GST Order Receipt, tax snapshots on quotes/orders, printable owner/staff Receipt/Invoice view, and tax-settings audit log) is implemented and ready for owner acceptance before starting M11.
+Milestone **M11** (Configurable store profile, homepage copy, WhatsApp click-to-chat support links, and staff-only Unfold Creator Analytics dashboard with verified-only revenue and zero PII) is implemented and ready for owner acceptance before starting M12.
 
 ## Local setup
 1. Create and activate the virtual environment (Python 3.12+):

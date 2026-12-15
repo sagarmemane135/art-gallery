@@ -32,6 +32,7 @@ INSTALLED_APPS = [
     "apps.orders",
     "apps.payments",
     "apps.store_settings",
+    "apps.analytics",
 ]
 
 MIDDLEWARE = [
@@ -57,6 +58,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "apps.store_settings.context_processors.store_settings",
             ],
         },
     },
@@ -233,8 +235,21 @@ UNFOLD = {
                 ],
             },
             {
+                "title": "Analytics",
+                "items": [
+                    {
+                        "title": "Creator Dashboard",
+                        "link": reverse_lazy("analytics:dashboard"),
+                    },
+                ],
+            },
+            {
                 "title": "Store Settings",
                 "items": [
+                    {
+                        "title": "Store Profile & WhatsApp",
+                        "link": reverse_lazy("admin:store_settings_storeprofilesettings_changelist"),
+                    },
                     {
                         "title": "Tax & Invoice Settings",
                         "link": reverse_lazy("admin:store_settings_taxinvoicesettings_changelist"),

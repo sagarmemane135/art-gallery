@@ -1,7 +1,35 @@
 from django.contrib import admin
 from unfold.admin import ModelAdmin
 
-from .models import TaxInvoiceSettings, TaxInvoiceSettingsAuditLog
+from .models import StoreProfileSettings, TaxInvoiceSettings, TaxInvoiceSettingsAuditLog
+
+
+@admin.register(StoreProfileSettings)
+class StoreProfileSettingsAdmin(ModelAdmin):
+    list_display = ("store_name", "whatsapp_number", "support_email", "updated_at")
+    readonly_fields = ("updated_at",)
+    fieldsets = (
+        ("Store Identity & Homepage Copy", {"fields": ("store_name", "hero_eyebrow", "hero_heading", "hero_subheading")}),
+        (
+            "WhatsApp & Customer Support (Phase 1)",
+            {
+                "fields": (
+                    "whatsapp_number",
+                    "whatsapp_default_message",
+                    "support_email",
+                    "support_phone",
+                    "support_hours_note",
+                )
+            },
+        ),
+        ("Metadata", {"fields": ("updated_at",)}),
+    )
+
+    def has_add_permission(self, request) -> bool:
+        return not StoreProfileSettings.objects.exists()
+
+    def has_delete_permission(self, request, obj=None) -> bool:
+        return False
 
 
 @admin.register(TaxInvoiceSettings)

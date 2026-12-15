@@ -1,4 +1,6 @@
 from decimal import Decimal
+import re
+from urllib.parse import urlencode
 
 from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
@@ -89,3 +91,55 @@ class TaxInvoiceSettingsAuditLog(models.Model):
 
     def __str__(self) -> str:
         return f"Tax settings change ({self.changed_at:%Y-%m-%d %H:%M})"
+
+
+class StoreProfileSettings(models.Model):
+    """Admin-configurable store identity, homepage copy, and WhatsApp support link (FR-005, FR-082, FR-103, FR-107)."""
+
+    store_name = models.CharField(max_length=120, default="Art Gallery")
+    hero_eyebrow = models.CharField(max_length=120, default="Creator-Led Art Gallery · India")
+    hero_heading = models.CharField(max_length=160, default="Original Handmade Artworks")
+    hero_subheading = models.TextField(
+        default=(
+            "Discover original paintings, prints, and customisable pieces crafted by our studio. "
+            "Every order receives a personal creator quote confirming final shipping and total before payment."
+        )
+    )
+    support_email = models.EmailField(blank=True)
+    support_phone = models.CharField(max_length=25, blank=True)
+    whatsapp_number = models.CharField(
+        max_length=20,
+        blank=True,
+        help_text="Digits with country code, e.g., 919876543210 (used for WhatsApp click-to-chat support).",
+    )
+    whatsapp_default_message = models.CharField(
+        max_length=255,
+        default="Hello! I have a question about an artwork or order on Art Gallery.",
+    )
+    support_hours_note = models.CharField(
+        max_length=160,
+        blank=True,
+        help_text="Optional note such as 'Mon–Sat, 10 AM – 6 PM IST'.",
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Store Profile & Support Settings"
+        verbose_name_plural = "Store Profile & Support Settings"
+
+    @classmethod
+    def get_solo(cls) -> "StoreProfileSettings":
+        obj, _ = cls.objects.get_or_create(pk=1)
+        return obj
+
+    def whatsapp_support_url(self, custom_message: str | None = None) -> str:
+        digits = re.sub(r"\D+", "", self.whatsapp_number or "")
+        if not digits:
+            return ""
+        text = (custom_message or self.whatsapp_default_message or "").strip()
+        if text:
+            return f"https://wa.me/{digits}?{urlencode({'text': text})}"
+        return f"https://wa.me/{digits}"
+
+    def __str__(self) -> str:
+        return self.store_name

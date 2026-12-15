@@ -1052,6 +1052,14 @@ body {
     font-size: 0.875rem;
 }
 
+.footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+}
+
 a:focus-visible,
 button:focus-visible {
     outline: 2px solid var(--color-primary);
