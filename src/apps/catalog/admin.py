@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib import admin, messages
 from django.core.exceptions import ValidationError
-from unfold.admin import ModelAdmin, TabularInline
+from unfold.admin import ModelAdmin, StackedInline
 
 from .media_utils import validate_and_sanitize_image
 from .models import CatalogPriceAuditLog, Category, Product, ProductImage, ProductOption
@@ -14,7 +14,7 @@ from .services import (
 )
 
 
-class ProductOptionInline(TabularInline):
+class ProductOptionInline(StackedInline):
     model = ProductOption
     extra = 0
     fields = ("label", "value", "price_adjustment", "sku", "is_active", "display_order")
@@ -35,7 +35,7 @@ class ProductImageAdminForm(forms.ModelForm):
         return uploaded
 
 
-class ProductImageInline(TabularInline):
+class ProductImageInline(StackedInline):
     model = ProductImage
     form = ProductImageAdminForm
     extra = 0
