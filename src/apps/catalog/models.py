@@ -2,8 +2,10 @@ from decimal import Decimal
 
 from django.conf import settings
 from django.core.validators import MinValueValidator
-from django.db import models
+from django.db import models, transaction
 from django.utils.text import slugify
+
+from .media_utils import product_image_upload_to
 
 
 class Category(models.Model):
@@ -174,3 +176,39 @@ class CatalogPriceAuditLog(models.Model):
 
     def __str__(self) -> str:
         return f"{self.product.name} ({self.field_changed}: {self.old_value} -> {self.new_value})"
+
+
+class ProductImage(models.Model):
+    """Validated artwork image stored locally in MEDIA_ROOT (FR-032, FR-033, D-022, D-026)."""
+
+    product = models.ForeignKey(
+        Product,
+        on_delete=models.CASCADE,
+        related_name="images",
+    )
+    image = models.ImageField(upload_to=product_image_upload_to)
+    alt_text = models.CharField(
+        max_length=200,
+        blank=True,
+        help_text="Accessible description of the artwork photo.",
+    )
+    display_order = models.PositiveIntegerField(default=0)
+    is_primary = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-is_primary", "display_order", "id"]
+
+    @transaction.atomic
+    def save(self, *args, **kwargs):
+        existing_others = ProductImage.objects.filter(product=self.product)
+        if self.pk:
+            existing_others = existing_others.exclude(pk=self.pk)
+        if not existing_others.exists():
+            self.is_primary = True
+        elif self.is_primary:
+            existing_others.filter(is_primary=True).update(is_primary=False)
+        super().save(*args, **kwargs)
+
+    def __str__(self) -> str:
+        return f"Image for {self.product.name} (#{self.pk})"

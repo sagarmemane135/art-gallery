@@ -27,6 +27,7 @@ INSTALLED_APPS = [
     "apps.core",
     "apps.accounts",
     "apps.catalog",
+    "apps.inventory",
 ]
 
 MIDDLEWARE = [
@@ -93,6 +94,12 @@ STATIC_ROOT = _static_root if _static_root.is_absolute() else REPO_ROOT / _stati
 MEDIA_URL = "/media/"
 _media_root = Path(os.environ.get("DJANGO_MEDIA_ROOT", "media"))
 MEDIA_ROOT = _media_root if _media_root.is_absolute() else REPO_ROOT / _media_root
+
+# Product image upload limits (FR-032, FR-037, NFR-003, D-026)
+PRODUCT_IMAGE_MAX_BYTES = int(os.environ.get("DJANGO_PRODUCT_IMAGE_MAX_BYTES", str(8 * 1024 * 1024)))
+PRODUCT_IMAGE_MAX_WIDTH = int(os.environ.get("DJANGO_PRODUCT_IMAGE_MAX_WIDTH", "6000"))
+PRODUCT_IMAGE_MAX_HEIGHT = int(os.environ.get("DJANGO_PRODUCT_IMAGE_MAX_HEIGHT", "6000"))
+PRODUCT_IMAGE_ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP"}
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
@@ -164,6 +171,19 @@ UNFOLD = {
                     {
                         "title": "Price Audit Log",
                         "link": reverse_lazy("admin:catalog_catalogpriceauditlog_changelist"),
+                    },
+                ],
+            },
+            {
+                "title": "Inventory",
+                "items": [
+                    {
+                        "title": "Stock Levels",
+                        "link": reverse_lazy("admin:inventory_inventoryitem_changelist"),
+                    },
+                    {
+                        "title": "Stock Movements",
+                        "link": reverse_lazy("admin:inventory_stockmovement_changelist"),
                     },
                 ],
             },

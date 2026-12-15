@@ -3,6 +3,8 @@
 All notable project changes should be recorded here.
 
 ## Unreleased
+- **M4 (Images & Inventory):** Added `ProductImage` with Pillow server-side JPEG/PNG/WebP validation, EXIF stripping, UUID paths, and mobile `accept="image/*"` admin inline; implemented `apps.inventory` (`InventoryItem`, `StockMovement`, and transactional `adjust`/`reserve`/`release`/`deduct` services enforcing `D-030`) with Unfold admin and sidebar navigation; added 9 new unit/integration tests.
+- Recorded `D-030` (stock reservation policy: reserve on quote issuance, deduct on verified payment, release on rejection/expiry).
 - **M3 (Catalogue):** Implemented `apps.catalog` (`Category`, `Product`, `ProductOption` with non-negative `price_adjustment` on top of `base_price`, and `CatalogPriceAuditLog`), server-side price/publication services, Django Unfold admin with inline options, publish/unpublish/archive actions, and sidebar navigation, plus 9 new unit/integration tests.
 - Recorded `D-029` (product pricing uses `base_price` + optional non-negative `price_adjustment` for options like framing; no size variants; products may have zero options).
 - **M2 (Customer Accounts):** Implemented custom email-authenticated `User` (`AUTH_USER_MODEL = "accounts.User"`), `CustomerProfile` (with optional phone and WhatsApp numbers), `CustomerAddress` (multiple India delivery addresses with single-default invariant), replaceable disposable-email validation, signed email verification required before login, password reset, cache-backed auth rate limiting, Unfold admin registrations, mobile-first templates, and 16 new unit/integration tests (25/25 total passing).

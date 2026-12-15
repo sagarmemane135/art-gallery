@@ -7,7 +7,7 @@ This matrix connects requirements to planned components and tests. Update file p
 | FR-001 to FR-005 | storefront | responsive browser tests, catalogue view tests | Not started |
 | FR-010 to FR-015 | accounts (`src/apps/accounts/`) | `tests/unit/test_accounts.py`, `tests/integration/test_m2_accounts.py` — registration, email verification, disposable-email blocking, profile, owner-scoped multiple addresses (FR-010 order gate completed in M6/M8) | Implemented (M2; pending acceptance) |
 | FR-020 to FR-024 | wishlist/orders/inventory | guest local wishlist, auth gate, stock validation tests | Not started |
-| FR-030 to FR-037 | catalog/inventory (`src/apps/catalog/`) | `tests/unit/test_catalog.py`, `tests/integration/test_m3_catalog_admin.py` — FR-030, FR-031, FR-034 implemented in M3; FR-032, FR-033, FR-035, FR-036, FR-037 pending in M4 | In progress (M3) |
+| FR-030 to FR-037 | catalog/inventory (`src/apps/catalog/`, `src/apps/inventory/`) | `tests/unit/test_catalog.py`, `tests/unit/test_media_and_inventory.py`, `tests/integration/test_m3_catalog_admin.py`, `tests/integration/test_m4_images_inventory_admin.py` — CRUD, Pillow image validation/EXIF stripping, mobile `accept="image/*"`, no video uploads, frame options, and quantity-based stock implemented | Implemented (M3–M4; pending acceptance) |
 | FR-040 to FR-043 | orders/customisation | request lifecycle tests | Not started |
 | FR-050 to FR-059 | orders/quotes | quote calculation, versioning, approval, snapshot tests | Not started |
 | FR-060 to FR-065 | shipping/orders | shipping inclusion and quote breakdown tests | Not started |
@@ -24,7 +24,7 @@ This matrix connects requirements to planned components and tests. Update file p
 | NFR-006 | project architecture (`src/config/`, `src/apps/core/`) | `tests/integration/test_m1_foundation.py`, `manage.py check` — M1 modular monolith scaffolded | In progress (M1) |
 | NFR-007 | all UI | accessibility checks | Not started |
 | NFR-008 | infrastructure (`src/config/settings/`, `.env.example`) | `tests/integration/test_m1_foundation.py` (`test_sqlite_and_local_media_configured`, `ProductionSettingsSecurityTests`) — env-driven portable config | In progress (M1) |
-| NFR-009 | admin operations (`src/apps/catalog/models.py`, `admin.py`, `services.py`) | `tests/unit/test_catalog.py`, `tests/integration/test_m3_catalog_admin.py` — product/option price audit log implemented; stock/quote/payment/tax audit logs in M4–M10 | In progress (M3) |
+| NFR-009 | admin operations (`src/apps/catalog/`, `src/apps/inventory/`) | `tests/unit/test_catalog.py`, `tests/unit/test_media_and_inventory.py`, `tests/integration/test_m3_catalog_admin.py`, `tests/integration/test_m4_images_inventory_admin.py` — price & stock movement audit logs implemented; quote/payment/tax audit logs in M8–M10 | In progress (M4) |
 | NFR-010 | orders/inventory | snapshot and concurrency tests | Not started |
 
 ## Completion rule

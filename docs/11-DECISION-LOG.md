@@ -35,6 +35,7 @@ This log separates user-confirmed business decisions from technical recommendati
 | D-027 | Require email verification during customer registration from M2 onward (console backend in dev; SMTP/provider configured via env when selected in U-007) | Approved |
 | D-028 | Support optional phone number and optional WhatsApp number on `CustomerProfile` | Approved |
 | D-029 | Products use `base_price` with optional creator-defined options/variants (e.g., framing) priced as a `price_adjustment` on top of `base_price`; no size variants; products may have zero options (`U-010`) | Approved |
+| D-030 | Stock policy (U-004): track `available_quantity` and `reserved_quantity` per `Product`; reserve stock when creator issues a final quote, deduct permanently upon manual payment verification, and release reservation if quote is rejected or expires | Approved |
 
 ## B. Technical recommendations, not yet owner-approved
 
@@ -51,7 +52,6 @@ This log separates user-confirmed business decisions from technical recommendati
 |---|---|---|
 | U-001 | Hosting provider, region, and deployment model | Cost, backups, media, operations |
 | U-003 | Exact shipping calculation inputs/rules | Quote form and customer-facing breakdown |
-| U-004 | Stock reservation timing and expiry | Prevent overselling |
 | U-005 | Quote expiry and revision policy | Order workflow |
 | U-006 | Exact tax/GST treatment, registration details, and invoice wording | Avoid incorrect tax claims |
 | U-007 | Email provider and verification/reset flow | Account security and notifications |
@@ -116,6 +116,15 @@ Earlier answers included `Q1 = a,b,c` and `Q6 = D`, but the exact question wordi
 - **Decision:** Products do not have size variants. Each product has a `base_price` (`Decimal`). Creator-defined options/variants (such as frame adjustments) are optional and store a `price_adjustment` (`Decimal`, `>= 0`) added on top of `base_price`. Products may have zero options.
 - **Decision owner:** Project Owner
 - **Impacted documents/requirements:** `03-DATABASE-DESIGN.md`, `FR-031`, `FR-034`
+- **Status:** Approved
+
+### D-030: Stock Reservation & Deduction Policy
+- **Date:** 2026-12-15
+- **Context/problem:** Needed an approved stock reservation/release policy to prevent overselling (`U-004`, `FR-024`, `FR-035`, `FR-036`).
+- **Options considered:** Option A (reserve when creator issues quote, deduct on payment verification, release on rejection/expiry) vs. Option B (reserve immediately on order request).
+- **Decision:** Approved Option A. `InventoryItem` tracks `available_quantity` and `reserved_quantity` per `Product`. Available-for-sale quantity is `available_quantity - reserved_quantity`. Stock is reserved when the creator issues a final quote, permanently deducted when payment is manually verified, and released if a quote is rejected or expires. All movements are transactional and logged in `StockMovement`.
+- **Decision owner:** Project Owner
+- **Impacted documents/requirements:** `03-DATABASE-DESIGN.md`, `04-BUSINESS-WORKFLOWS.md`, `FR-024`, `FR-035`, `FR-036`, `NFR-005`, `NFR-009`, `NFR-010`
 - **Status:** Approved
 
 ## F. Change control

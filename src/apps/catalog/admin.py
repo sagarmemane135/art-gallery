@@ -1,8 +1,10 @@
+from django import forms
 from django.contrib import admin, messages
 from django.core.exceptions import ValidationError
 from unfold.admin import ModelAdmin, TabularInline
 
-from .models import CatalogPriceAuditLog, Category, Product, ProductOption
+from .media_utils import validate_and_sanitize_image
+from .models import CatalogPriceAuditLog, Category, Product, ProductImage, ProductOption
 from .services import (
     archive_product,
     publish_product,
@@ -16,6 +18,28 @@ class ProductOptionInline(TabularInline):
     model = ProductOption
     extra = 0
     fields = ("label", "value", "price_adjustment", "sku", "is_active", "display_order")
+
+
+class ProductImageAdminForm(forms.ModelForm):
+    class Meta:
+        model = ProductImage
+        fields = ("image", "alt_text", "display_order", "is_primary")
+        widgets = {
+            "image": forms.ClearableFileInput(attrs={"accept": "image/*"}),
+        }
+
+    def clean_image(self):
+        uploaded = self.cleaned_data.get("image")
+        if uploaded and hasattr(uploaded, "read") and "image" in self.changed_data:
+            return validate_and_sanitize_image(uploaded)
+        return uploaded
+
+
+class ProductImageInline(TabularInline):
+    model = ProductImage
+    form = ProductImageAdminForm
+    extra = 0
+    fields = ("image", "alt_text", "display_order", "is_primary")
 
 
 @admin.register(Category)
@@ -41,7 +65,7 @@ class ProductAdmin(ModelAdmin):
     search_fields = ("name", "slug", "description")
     prepopulated_fields = {"slug": ("name",)}
     readonly_fields = ("created_at", "updated_at")
-    inlines = [ProductOptionInline]
+    inlines = [ProductImageInline, ProductOptionInline]
     actions = ["action_publish", "action_unpublish", "action_archive"]
 
     def save_model(self, request, obj: Product, form, change: bool) -> None:

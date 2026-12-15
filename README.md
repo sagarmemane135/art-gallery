@@ -3,7 +3,7 @@
 Documentation-first Django e-commerce project for a creator-led art gallery.
 
 ## Current stage
-Milestone **M3** (Categories, products, optional frame/add-on adjustments on top of base price, publication lifecycle, price-change audit log, and Django Unfold admin) is implemented and ready for owner acceptance before starting M4.
+Milestone **M4** (Product image uploads with Pillow validation/EXIF stripping, mobile camera/gallery support, and transactional quantity-based inventory with stock movement auditing) is implemented and ready for owner acceptance before starting M5.
 
 ## Local setup
 1. Create and activate the virtual environment (Python 3.12+):
