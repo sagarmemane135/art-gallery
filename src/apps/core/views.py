@@ -6,7 +6,7 @@ from django.templatetags.static import static
 from apps.catalog.services import active_categories_queryset, published_products_queryset
 from apps.store_settings.models import StoreProfileSettings
 
-SERVICE_WORKER_JS = """const CACHE_NAME = "art-gallery-static-v26";
+SERVICE_WORKER_JS = """const CACHE_NAME = "art-gallery-static-v27";
 const OFFLINE_URL = "/offline/";
 const PRECACHE_URLS = [
   OFFLINE_URL,
@@ -43,12 +43,13 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Never cache authenticated, private, or dynamic HTML/media endpoints
+  // Never intercept or cache authenticated, private, or dynamic HTML/media endpoints
+  // (letting the browser handle 301/302 auth redirects natively on HTTPS/tunnels).
   const neverCachePrefixes = ["/admin/", "/accounts/", "/orders/", "/payments/", "/wishlist/", "/media/"];
-  if (neverCachePrefixes.some((prefix) => url.pathname.startsWith(prefix))) {
-    if (req.mode === "navigate") {
-      event.respondWith(fetch(req).catch(() => caches.match(OFFLINE_URL)));
-    }
+  if (
+    url.pathname === "/admin" ||
+    neverCachePrefixes.some((prefix) => url.pathname.startsWith(prefix))
+  ) {
     return;
   }
 
@@ -71,9 +72,11 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Page navigations: always network-first, fall back to offline page if disconnected
+  // Public page navigations: network-first with offline fallback (preserve redirects cleanly)
   if (req.mode === "navigate") {
-    event.respondWith(fetch(req).catch(() => caches.match(OFFLINE_URL)));
+    event.respondWith(
+      fetch(req).catch(() => caches.match(OFFLINE_URL))
+    );
   }
 });
 """
