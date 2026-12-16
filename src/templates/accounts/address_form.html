@@ -1,33 +1,42 @@
 {% extends "base.html" %}
 
-{% block title %}{{ page_title }} — Art Gallery{% endblock %}
+{% block title %}{{ page_title }} — {{ store_profile.store_name|default:"Art Gallery" }}{% endblock %}
 
 {% block content %}
-<section class="card auth-card">
-    <h1>{{ page_title }}</h1>
-    <p class="help-text">Delivery country is India (Phase 1).</p>
+<nav aria-label="Breadcrumb" class="breadcrumb">
+    <a href="{% url 'accounts:address_list' %}">Saved Addresses</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{{ page_title }}</span>
+</nav>
+
+<section class="studio-card form-shell-card">
+    <p class="eyebrow-subtle">India Delivery</p>
+    <h1 class="display-heading page-hero-title">{{ page_title }}</h1>
+    <p class="help-text" style="margin-bottom: 1.25rem;">Phase 1 delivers across India. Enter a valid 6-digit Indian PIN code.</p>
 
     <form method="post" novalidate>
         {% csrf_token %}
-        {% for field in form %}
-            {% if field.name == "is_default" %}
-                <div class="checkbox-row">
-                    {{ field }}
-                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                </div>
-            {% else %}
-                <div class="form-group">
-                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                    {{ field }}
-                    {% if field.errors %}
-                        <ul class="field-errors">{{ field.errors }}</ul>
-                    {% endif %}
-                </div>
-            {% endif %}
-        {% endfor %}
+        <div class="address-form-grid">
+            {% for field in form %}
+                {% if field.name == "is_default" %}
+                    <div class="checkbox-row form-span-full">
+                        {{ field }}
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    </div>
+                {% else %}
+                    <div class="form-group {% if field.name != 'city' and field.name != 'state' and field.name != 'postal_code' %}form-span-full{% endif %}">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                            <ul class="field-errors">{{ field.errors }}</ul>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            {% endfor %}
+        </div>
 
-        <div class="actions-row">
-            <button type="submit" class="btn btn-primary">Save address</button>
+        <div class="actions-row" style="margin-top: 1.25rem;">
+            <button type="submit" class="btn btn-primary">Save Address</button>
             <a href="{% url 'accounts:address_list' %}" class="btn btn-secondary">Cancel</a>
         </div>
     </form>

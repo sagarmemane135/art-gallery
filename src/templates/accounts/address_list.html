@@ -1,52 +1,63 @@
 {% extends "base.html" %}
 
-{% block title %}Saved delivery addresses — Art Gallery{% endblock %}
+{% block title %}Saved Delivery Addresses — {{ store_profile.store_name|default:"Art Gallery" }}{% endblock %}
 
 {% block content %}
-<section>
-    <div class="section-header">
-        <h1>Saved delivery addresses</h1>
-        <a href="{% url 'accounts:address_create' %}" class="btn btn-primary">Add address</a>
+<section class="page-hero-bar">
+    <div>
+        <p class="eyebrow-subtle">India Delivery Book</p>
+        <h1 class="display-heading page-hero-title">Saved Delivery Addresses</h1>
+        <p class="lead">Save one or more Indian addresses for faster order requests. Past orders always keep their original address snapshot.</p>
     </div>
-    <p class="help-text">Phase 1 supports delivery within India.</p>
+    <div class="page-hero-actions">
+        <a href="{% url 'accounts:address_create' %}" class="btn btn-primary">+ Add Address</a>
+    </div>
+</section>
 
+<section class="store-section">
     {% if addresses %}
         <div class="address-grid">
             {% for address in addresses %}
-                <article class="address-card">
+                <article class="studio-card address-card-modern {% if address.is_default %}address-card-default{% endif %}">
                     <div>
-                        {% if address.is_default %}
-                            <span class="badge-default">Default</span>
-                        {% endif %}
-                        <h2>{{ address.recipient_name }}</h2>
-                        <p>
+                        <div class="address-card-top">
+                            <h2 class="address-recipient">{{ address.recipient_name }}</h2>
+                            {% if address.is_default %}
+                                <span class="badge-default">Default</span>
+                            {% endif %}
+                        </div>
+                        <p class="address-lines">
                             {{ address.address_line_1 }}<br>
                             {% if address.address_line_2 %}{{ address.address_line_2 }}<br>{% endif %}
-                            {% if address.landmark %}Landmark: {{ address.landmark }}<br>{% endif %}
-                            {{ address.city }}, {{ address.state }} — {{ address.postal_code }}<br>
-                            {{ address.country }}
+                            {% if address.landmark %}<span class="help-text" style="margin: 0;">Landmark: {{ address.landmark }}</span><br>{% endif %}
+                            {{ address.city }}, {{ address.state }} &mdash; <strong>{{ address.postal_code }}</strong><br>
+                            <span class="help-text" style="margin: 0;">{{ address.country }}</span>
                         </p>
                     </div>
-                    <div class="actions-row">
-                        <a href="{% url 'accounts:address_edit' address.pk %}" class="btn btn-secondary">Edit</a>
+                    <div class="address-card-actions">
+                        <a href="{% url 'accounts:address_edit' address.pk %}" class="btn btn-secondary btn-sm">Edit</a>
                         {% if not address.is_default %}
                             <form method="post" action="{% url 'accounts:address_set_default' address.pk %}" class="inline-form">
                                 {% csrf_token %}
-                                <button type="submit" class="btn btn-secondary">Set default</button>
+                                <button type="submit" class="btn btn-secondary btn-sm">Set Default</button>
                             </form>
                         {% endif %}
-                        <form method="post" action="{% url 'accounts:address_delete' address.pk %}" class="inline-form">
+                        <form method="post" action="{% url 'accounts:address_delete' address.pk %}" class="inline-form" style="margin-left: auto;">
                             {% csrf_token %}
-                            <button type="submit" class="btn btn-danger">Delete</button>
+                            <button type="submit" class="btn-link-danger">Delete</button>
                         </form>
                     </div>
                 </article>
             {% endfor %}
         </div>
     {% else %}
-        <div class="card">
-            <p>You have not saved any delivery addresses yet.</p>
-            <a href="{% url 'accounts:address_create' %}" class="btn btn-primary">Add your first address</a>
+        <div class="empty-state-card">
+            <div class="empty-state-icon" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            </div>
+            <h2 class="display-heading empty-state-title">No saved delivery addresses yet</h2>
+            <p class="help-text empty-state-copy">Add an Indian delivery address so the creator can calculate exact shipping and issue your final quote.</p>
+            <a href="{% url 'accounts:address_create' %}" class="btn btn-primary">Add Your First Address</a>
         </div>
     {% endif %}
 </section>

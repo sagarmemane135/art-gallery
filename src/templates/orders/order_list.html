@@ -1,44 +1,84 @@
 {% extends "base.html" %}
 
-{% block title %}My Orders — Art Gallery{% endblock %}
+{% block title %}My Orders — {{ store_profile.store_name|default:"Art Gallery" }}{% endblock %}
 
 {% block content %}
-<section class="gallery-header">
-    <p class="eyebrow">Order History</p>
-    <h1>My Orders &amp; Quotes</h1>
-    <p class="lead">
-        Track submitted order requests, review seller-confirmed final quotes, and monitor order status updates.
-    </p>
+<section class="page-hero-bar">
+    <div>
+        <p class="eyebrow-subtle">Order History</p>
+        <h1 class="display-heading page-hero-title">My Orders &amp; Quotes</h1>
+        <p class="lead">
+            Track submitted order requests, approve or review seller-confirmed quotes, submit payment references, and view receipts.
+        </p>
+    </div>
+    <div class="page-hero-actions">
+        <a href="{% url 'orders:prep_list' %}" class="btn btn-secondary">Order Bag</a>
+    </div>
 </section>
 
 <section class="store-section">
     {% if orders %}
-        <div class="prep-items">
+        <div class="studio-stack">
             {% for order in orders %}
-                <article class="card prep-item-card">
-                    <div class="section-header" style="margin-bottom: 0;">
+                <article class="studio-card order-list-card">
+                    <div class="order-card-head">
                         <div>
                             <p class="artwork-category">{{ order.created_at|date:"d M Y" }}</p>
-                            <h2 class="prep-item-title">
+                            <h2 class="bag-item-title">
                                 <a href="{% url 'orders:order_detail' order.order_reference %}">{{ order.order_reference }}</a>
                             </h2>
                         </div>
                         <span class="status-pill status-{{ order.status }}">{{ order.get_status_display }}</span>
                     </div>
-                    <p class="help-text" style="margin: 0;">
-                        {{ order.items.count }} item{{ order.items.count|pluralize }} &middot;
-                        Deliver to {{ order.shipping_city }}, {{ order.shipping_state }} &middot;
-                        Total: <strong>&#8377;{{ order.grand_total }}</strong>
-                    </p>
-                    <div class="actions-row">
-                        <a href="{% url 'orders:order_detail' order.order_reference %}" class="btn btn-secondary">View Order &amp; Quote</a>
+
+                    <div class="order-card-body">
+                        <div class="order-thumbs-row">
+                            {% for item in order.items.all|slice:":3" %}
+                                {% if item.product and item.product.images.all.0 %}
+                                    <img
+                                        src="{{ item.product.images.all.0.image.url }}"
+                                        alt="{{ item.product_name_snapshot }}"
+                                        class="order-mini-thumb"
+                                        loading="lazy"
+                                    >
+                                {% else %}
+                                    <div class="order-mini-thumb bag-thumb-fallback" aria-hidden="true">Art</div>
+                                {% endif %}
+                            {% endfor %}
+                            <div class="order-card-meta">
+                                <strong>{{ order.items.count }} artwork{{ order.items.count|pluralize }}</strong>
+                                <span class="help-text" style="margin: 0;">Deliver to {{ order.shipping_city }}, {{ order.shipping_state }}</span>
+                            </div>
+                        </div>
+
+                        <div class="order-card-total-block">
+                            <span class="help-text" style="margin: 0;">{% if order.status == "submitted_pending_review" %}Estimated subtotal{% else %}Quoted total{% endif %}</span>
+                            <strong class="order-card-amount">&#8377;{{ order.grand_total }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="order-card-foot">
+                        {% if order.status == "awaiting_customer_quote_decision" %}
+                            <a href="{% url 'orders:order_detail' order.order_reference %}" class="btn btn-primary btn-sm">Review Final Quote</a>
+                        {% elif order.status == "awaiting_payment" %}
+                            <a href="{% url 'orders:order_detail' order.order_reference %}" class="btn btn-primary btn-sm">Complete Payment</a>
+                        {% else %}
+                            <a href="{% url 'orders:order_detail' order.order_reference %}" class="btn btn-secondary btn-sm">View Order Details</a>
+                        {% endif %}
+                        {% if order.invoice_number %}
+                            <a href="{% url 'orders:order_invoice' order.order_reference %}" class="btn btn-secondary btn-sm">Receipt / Invoice</a>
+                        {% endif %}
                     </div>
                 </article>
             {% endfor %}
         </div>
     {% else %}
-        <div class="card">
-            <p>You have not submitted any order requests yet.</p>
+        <div class="empty-state-card">
+            <div class="empty-state-icon" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            </div>
+            <h2 class="display-heading empty-state-title">No order requests yet</h2>
+            <p class="help-text empty-state-copy">When you submit an order request from your bag, your creator quotes, payment steps, and shipment tracking will appear here.</p>
             <a href="{% url 'catalog:gallery_list' %}" class="btn btn-primary">Explore Gallery</a>
         </div>
     {% endif %}

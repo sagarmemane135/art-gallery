@@ -5,15 +5,19 @@
                 {% include "catalog/partials/product_card.html" with product=product %}
                 <button
                     type="button"
-                    class="btn btn-secondary wishlist-remove-btn"
+                    class="wishlist-remove-pill"
                     @click="removeGuestItem({{ product.pk }})"
                 >Remove from local wishlist</button>
             </div>
         {% endfor %}
     </div>
 {% else %}
-    <div class="card">
-        <p>Your local wishlist is currently empty.</p>
+    <div class="empty-state-card">
+        <div class="empty-state-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </div>
+        <h2 class="display-heading empty-state-title">Your local wishlist is empty</h2>
+        <p class="help-text empty-state-copy">Save artworks as you browse — they will automatically merge into your account once you sign in.</p>
         <a href="{% url 'catalog:gallery_list' %}" class="btn btn-primary">Explore Gallery</a>
     </div>
 {% endif %}

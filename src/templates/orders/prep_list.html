@@ -1,15 +1,19 @@
 {% extends "base.html" %}
 
-{% block title %}Order Request Preparation — Art Gallery{% endblock %}
+{% block title %}Order Request Bag — {{ store_profile.store_name|default:"Art Gallery" }}{% endblock %}
 
 {% block content %}
-<section class="gallery-header">
-    <p class="eyebrow">Order Preparation</p>
-    <h1>Your Order Request Bag</h1>
-    <p class="lead">
-        Review your selected artworks, optional framing, and quantities. Submitting an order request
-        does not charge you immediately — the creator confirms shipping and final payable total first.
-    </p>
+<section class="page-hero-bar">
+    <div>
+        <p class="eyebrow-subtle">Order Preparation</p>
+        <h1 class="display-heading page-hero-title">Your Order Request Bag</h1>
+        <p class="lead">
+            Review your artworks, framing choices, and quantities. Submitting does not charge you — the creator confirms shipping and final total for your approval first.
+        </p>
+    </div>
+    <div class="page-hero-actions">
+        <a href="{% url 'catalog:gallery_list' %}" class="btn btn-secondary">Continue Browsing</a>
+    </div>
 </section>
 
 <section class="store-section">
@@ -17,25 +21,38 @@
         <div class="prep-layout">
             <div class="prep-items">
                 {% for item in items %}
-                    <article class="card prep-item-card">
-                        <div class="prep-item-main">
-                            <div class="prep-item-info">
+                    <article class="studio-card bag-item-card">
+                        <div class="bag-item-top">
+                            <a href="{% url 'catalog:product_detail' item.product.slug %}" class="bag-item-thumb-wrap">
+                                {% with primary_img=item.product.images.all.0 %}
+                                    {% if primary_img %}
+                                        <img src="{{ primary_img.image.url }}" alt="{{ primary_img.alt_text|default:item.product.name }}" class="bag-item-thumb" loading="lazy">
+                                    {% else %}
+                                        <div class="bag-item-thumb bag-thumb-fallback" aria-hidden="true">Art</div>
+                                    {% endif %}
+                                {% endwith %}
+                            </a>
+                            <div class="bag-item-info">
                                 <p class="artwork-category">{{ item.product.category.name }}</p>
-                                <h2 class="prep-item-title">
+                                <h2 class="bag-item-title">
                                     <a href="{% url 'catalog:product_detail' item.product.slug %}">{{ item.product.name }}</a>
                                 </h2>
                                 {% if item.option %}
-                                    <p class="help-text">{{ item.option.label }}: {{ item.option.value }} (+&#8377;{{ item.option.price_adjustment }})</p>
+                                    <span class="meta-chip">{{ item.option.label }}: {{ item.option.value }} (+&#8377;{{ item.option.price_adjustment }})</span>
                                 {% else %}
-                                    <p class="help-text">Base artwork (no add-on)</p>
+                                    <span class="meta-chip meta-chip-muted">Base artwork (no add-on)</span>
                                 {% endif %}
-                                <p class="prep-unit-price">Unit estimate: &#8377;{{ item.unit_price }} &middot; Line total: <strong>&#8377;{{ item.line_total }}</strong></p>
+                                <div class="bag-price-row">
+                                    <span class="help-text" style="margin: 0;">Unit &#8377;{{ item.unit_price }}</span>
+                                    <strong class="bag-line-total">&#8377;{{ item.line_total }}</strong>
+                                </div>
                             </div>
                         </div>
-                        <div class="prep-item-actions">
+
+                        <div class="bag-item-footer">
                             <form method="post" action="{% url 'orders:prep_update' item.pk %}" class="qty-form">
                                 {% csrf_token %}
-                                <label for="qty-{{ item.pk }}" class="sr-only">Quantity for {{ item.product.name }}</label>
+                                <label for="qty-{{ item.pk }}" class="qty-inline-label">Qty</label>
                                 <input
                                     id="qty-{{ item.pk }}"
                                     type="number"
@@ -44,30 +61,31 @@
                                     min="1"
                                     class="qty-input"
                                 >
-                                <button type="submit" class="btn btn-secondary">Update</button>
+                                <button type="submit" class="btn btn-secondary btn-sm">Update</button>
                             </form>
                             <form method="post" action="{% url 'orders:prep_remove' item.pk %}" class="inline-form">
                                 {% csrf_token %}
-                                <button type="submit" class="btn btn-danger">Remove</button>
+                                <button type="submit" class="btn-link-danger">Remove</button>
                             </form>
                         </div>
                     </article>
                 {% endfor %}
             </div>
 
-            <aside class="card prep-summary">
-                <h2>Estimated Summary</h2>
+            <aside class="studio-card prep-summary sticky-summary">
+                <p class="eyebrow-subtle" style="margin-bottom: 0.2rem;">Creator-Quoted Order</p>
+                <h2 class="display-heading" style="margin: 0 0 0.85rem; font-size: 1.35rem;">Order Request Summary</h2>
                 <div class="summary-row">
                     <span>Estimated artwork subtotal</span>
                     <strong>&#8377;{{ estimated_subtotal }}</strong>
                 </div>
                 <div class="summary-row">
                     <span>Shipping (India)</span>
-                    <span>Confirmed by creator</span>
+                    <span class="meta-chip">Confirmed by creator</span>
                 </div>
 
                 {% if has_addresses %}
-                    <form method="post" action="{% url 'orders:order_submit' %}" style="margin-top: 1rem;">
+                    <form method="post" action="{% url 'orders:order_submit' %}" class="submit-order-form">
                         {% csrf_token %}
                         {% for field in submission_form %}
                             <div class="form-group">
@@ -81,21 +99,24 @@
                         <button type="submit" class="btn btn-primary" style="width: 100%;">Submit Order Request</button>
                     </form>
                 {% else %}
-                    <div class="notice-box">
-                        <strong>Delivery address required:</strong> Please save an India delivery address before submitting your order request.
+                    <div class="notice-box" style="margin-top: 1rem;">
+                        <strong>Delivery address required:</strong> Save an India delivery address before submitting your order request.
                     </div>
-                    <a href="{% url 'accounts:address_create' %}" class="btn btn-primary" style="width: 100%; margin-top: 0.75rem;">Add Delivery Address</a>
+                    <a href="{% url 'accounts:address_create' %}" class="btn btn-primary" style="width: 100%; margin-top: 0.85rem;">Add Delivery Address</a>
                 {% endif %}
 
-                <p class="help-text" style="margin-top: 0.85rem;">
-                    Submitting an order request does not charge you. The creator will confirm shipping and send a final quote for your approval before payment.
+                <p class="help-text" style="margin-top: 0.9rem;">
+                    No payment is due now. The creator reviews availability and packaging, then sends a versioned final quote for your approval.
                 </p>
-                <a href="{% url 'catalog:gallery_list' %}" class="btn btn-secondary" style="width: 100%; margin-top: 0.5rem;">Continue Browsing</a>
             </aside>
         </div>
     {% else %}
-        <div class="card">
-            <p>Your order request bag is empty.</p>
+        <div class="empty-state-card">
+            <div class="empty-state-icon" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+            </div>
+            <h2 class="display-heading empty-state-title">Your order request bag is empty</h2>
+            <p class="help-text empty-state-copy">Browse the gallery, pick optional framing, and add pieces here to request a personal quote from the studio.</p>
             <a href="{% url 'catalog:gallery_list' %}" class="btn btn-primary">Explore Gallery</a>
         </div>
     {% endif %}

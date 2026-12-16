@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Request Customisation — {{ product.name }} — Art Gallery{% endblock %}
+{% block title %}Request Customisation — {{ product.name }} — {{ store_profile.store_name|default:"Art Gallery" }}{% endblock %}
 
 {% block content %}
 <nav aria-label="Breadcrumb" class="breadcrumb">
@@ -11,12 +11,12 @@
     <span aria-current="page">Customisation Request</span>
 </nav>
 
-<section class="card auth-card" style="max-width: 640px;">
-    <p class="eyebrow">Customisation Request</p>
-    <h1>{{ product.name }}</h1>
-    <p class="help-text">
-        Describe what you would like customised and optionally attach a reference image (JPEG, PNG, or WebP, max 5 MB).
-        Submitting a request does not guarantee acceptance or final price until the creator reviews it.
+<section class="studio-card form-shell-card" x-data="{ previewUrl: '' }">
+    <p class="eyebrow-subtle">Bespoke Studio Enquiry</p>
+    <h1 class="display-heading page-hero-title">{{ product.name }}</h1>
+    <p class="help-text" style="margin-bottom: 1.25rem;">
+        Share your customisation ideas and optionally attach a reference photo (JPEG, PNG, or WebP, max 5 MB).
+        Submitting does not guarantee acceptance or price until reviewed by the creator.
     </p>
 
     <form method="post" enctype="multipart/form-data" novalidate>
@@ -28,14 +28,28 @@
         {% for field in form %}
             <div class="form-group">
                 <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                {{ field }}
+                {% if field.name == "reference_image" %}
+                    <div
+                        class="file-upload-wrap"
+                        @change="const f = $event.target.files && $event.target.files[0]; previewUrl = f ? URL.createObjectURL(f) : '';"
+                    >
+                        {{ field }}
+                    </div>
+                    <template x-if="previewUrl">
+                        <div class="reference-image-box" style="margin-top: 0.75rem;">
+                            <img :src="previewUrl" alt="Selected reference preview" class="reference-image-preview">
+                        </div>
+                    </template>
+                {% else %}
+                    {{ field }}
+                {% endif %}
                 {% if field.errors %}
                     <ul class="field-errors">{{ field.errors }}</ul>
                 {% endif %}
             </div>
         {% endfor %}
 
-        <div class="actions-row">
+        <div class="actions-row" style="margin-top: 1.25rem;">
             <button type="submit" class="btn btn-primary">Submit Customisation Request</button>
             <a href="{% url 'catalog:product_detail' product.slug %}" class="btn btn-secondary">Cancel</a>
         </div>

@@ -116,8 +116,10 @@ def order_prep_remove_view(request: HttpRequest, item_id: int) -> HttpResponse:
 def customisation_list_view(request: HttpRequest) -> HttpResponse:
     """List the authenticated customer's own customisation requests."""
     profile = ensure_profile(request.user)
-    requests_qs = CustomisationRequest.objects.filter(customer=profile).select_related(
-        "product", "option"
+    requests_qs = (
+        CustomisationRequest.objects.filter(customer=profile)
+        .select_related("product", "option")
+        .prefetch_related("product__images")
     )
     return render(
         request,
@@ -237,7 +239,11 @@ def order_list_view(request: HttpRequest) -> HttpResponse:
     """Display the authenticated customer's own order history."""
     profile = ensure_profile(request.user)
     orders = list(
-        Order.objects.filter(customer=profile).prefetch_related("items", "quotes")
+        Order.objects.filter(customer=profile).prefetch_related(
+            "items",
+            "items__product__images",
+            "quotes",
+        )
     )
     return render(request, "orders/order_list.html", {"orders": orders})
 

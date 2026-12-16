@@ -1,16 +1,35 @@
 {% extends "base.html" %}
 
-{% block title %}My profile — Art Gallery{% endblock %}
+{% block title %}My Profile — {{ store_profile.store_name|default:"Art Gallery" }}{% endblock %}
 
 {% block content %}
-<section class="card auth-card">
-    <div class="section-header">
-        <h1>My profile</h1>
-        <a href="{% url 'accounts:address_list' %}" class="btn btn-secondary">Saved addresses</a>
+<section class="page-hero-bar">
+    <div>
+        <p class="eyebrow-subtle">Customer Account</p>
+        <h1 class="display-heading page-hero-title">My Profile</h1>
+        <p class="lead">Manage your contact details so the creator can coordinate quotes, customisations, and delivery updates.</p>
     </div>
-    <p class="help-text">Signed in as <strong>{{ user.email }}</strong></p>
+    <div class="page-hero-actions">
+        <a href="{% url 'accounts:address_list' %}" class="btn btn-secondary">Saved Addresses</a>
+        <a href="{% url 'orders:order_list' %}" class="btn btn-secondary">My Orders</a>
+    </div>
+</section>
 
-    <form method="post" novalidate>
+<section class="studio-card form-shell-card store-section">
+    <div class="account-identity-banner">
+        <div class="account-avatar-badge" aria-hidden="true">
+            {{ profile.display_name|default:user.email|slice:":1"|upper }}
+        </div>
+        <div class="account-identity-meta">
+            <strong>{{ profile.display_name|default:"Collector" }}</strong>
+            <span class="help-text" style="margin: 0;">{{ user.email }}</span>
+        </div>
+        {% if user.email_verified %}
+            <span class="meta-chip">Verified email</span>
+        {% endif %}
+    </div>
+
+    <form method="post" novalidate style="margin-top: 1.25rem;">
         {% csrf_token %}
         {% for field in form %}
             <div class="form-group">
@@ -21,7 +40,10 @@
                 {% endif %}
             </div>
         {% endfor %}
-        <button type="submit" class="btn btn-primary">Save profile</button>
+        <div class="actions-row" style="margin-top: 1.25rem;">
+            <button type="submit" class="btn btn-primary">Save Profile</button>
+            <a href="{% url 'accounts:address_list' %}" class="btn btn-secondary">Manage Addresses</a>
+        </div>
     </form>
 </section>
 {% endblock %}

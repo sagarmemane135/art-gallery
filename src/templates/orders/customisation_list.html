@@ -1,41 +1,66 @@
 {% extends "base.html" %}
 
-{% block title %}My Customisation Requests — Art Gallery{% endblock %}
+{% block title %}My Customisation Requests — {{ store_profile.store_name|default:"Art Gallery" }}{% endblock %}
 
 {% block content %}
-<section class="gallery-header">
-    <p class="eyebrow">Customisation Requests</p>
-    <h1>My Customisation Requests</h1>
-    <p class="lead">
-        Track customisation requests you have sent to the creator. Requests are not accepted or priced until reviewed by the creator.
-    </p>
+<section class="page-hero-bar">
+    <div>
+        <p class="eyebrow-subtle">Bespoke Studio Requests</p>
+        <h1 class="display-heading page-hero-title">My Customisation Requests</h1>
+        <p class="lead">
+            Track bespoke artwork enquiries you have shared with the creator. Requests are reviewed for feasibility before any final price is confirmed.
+        </p>
+    </div>
+    <div class="page-hero-actions">
+        <a href="{% url 'catalog:gallery_list' %}" class="btn btn-secondary">Browse Artworks</a>
+    </div>
 </section>
 
 <section class="store-section">
     {% if customisations %}
-        <div class="prep-items">
+        <div class="studio-stack">
             {% for req in customisations %}
-                <article class="card prep-item-card">
-                    <div class="section-header" style="margin-bottom: 0;">
-                        <div>
-                            <p class="artwork-category">{{ req.product.name }}</p>
-                            <h2 class="prep-item-title">
-                                <a href="{% url 'orders:customisation_detail' req.pk %}">Request #{{ req.pk }}</a>
-                            </h2>
+                <article class="studio-card customisation-list-card">
+                    <div class="bag-item-top">
+                        <a href="{% url 'orders:customisation_detail' req.pk %}" class="bag-item-thumb-wrap">
+                            {% with primary_img=req.product.images.all.0 %}
+                                {% if primary_img %}
+                                    <img src="{{ primary_img.image.url }}" alt="{{ req.product.name }}" class="bag-item-thumb" loading="lazy">
+                                {% else %}
+                                    <div class="bag-item-thumb bag-thumb-fallback" aria-hidden="true">Art</div>
+                                {% endif %}
+                            {% endwith %}
+                        </a>
+                        <div class="bag-item-info">
+                            <div class="order-card-head" style="margin-bottom: 0.35rem;">
+                                <div>
+                                    <p class="artwork-category">{{ req.product.name }}</p>
+                                    <h2 class="bag-item-title">
+                                        <a href="{% url 'orders:customisation_detail' req.pk %}">Request #{{ req.pk }}</a>
+                                    </h2>
+                                </div>
+                                <span class="status-pill status-{{ req.status }}">{{ req.get_status_display }}</span>
+                            </div>
+                            <p class="customisation-snippet">{{ req.description|truncatechars:180 }}</p>
+                            <div class="actions-row" style="margin-top: 0.65rem;">
+                                <a href="{% url 'orders:customisation_detail' req.pk %}" class="btn btn-secondary btn-sm">View Details</a>
+                                {% if req.creator_response %}
+                                    <span class="meta-chip">Creator replied</span>
+                                {% endif %}
+                                <span class="help-text" style="margin: 0;">Submitted {{ req.created_at|date:"d M Y" }}</span>
+                            </div>
                         </div>
-                        <span class="status-pill status-{{ req.status }}">{{ req.get_status_display }}</span>
-                    </div>
-                    <p style="margin: 0;">{{ req.description|truncatechars:180 }}</p>
-                    <div class="actions-row">
-                        <a href="{% url 'orders:customisation_detail' req.pk %}" class="btn btn-secondary">View details</a>
-                        <span class="help-text" style="margin: 0;">Submitted {{ req.created_at|date:"d M Y" }}</span>
                     </div>
                 </article>
             {% endfor %}
         </div>
     {% else %}
-        <div class="card">
-            <p>You have not submitted any customisation requests yet.</p>
+        <div class="empty-state-card">
+            <div class="empty-state-icon" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/></svg>
+            </div>
+            <h2 class="display-heading empty-state-title">No customisation requests yet</h2>
+            <p class="help-text empty-state-copy">Open any customisable artwork in the gallery to request personal colours, framing, or bespoke touches with an optional reference photo.</p>
             <a href="{% url 'catalog:gallery_list' %}" class="btn btn-primary">Explore Customisable Artworks</a>
         </div>
     {% endif %}
