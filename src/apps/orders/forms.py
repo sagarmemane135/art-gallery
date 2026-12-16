@@ -55,6 +55,36 @@ class CustomisationRequestForm(forms.Form):
         return None
 
 
+class CustomisationClarificationReplyForm(forms.Form):
+    message = forms.CharField(
+        label="Your reply to the creator",
+        min_length=2,
+        max_length=2000,
+        widget=forms.Textarea(
+            attrs={
+                "rows": 3,
+                "placeholder": "Share your clarification or updated details...",
+            }
+        ),
+    )
+    reference_image = forms.FileField(
+        label="Updated reference photo (optional — JPEG, PNG, or WebP, max 5 MB)",
+        required=False,
+        widget=forms.ClearableFileInput(attrs={"accept": "image/*"}),
+    )
+
+    def clean_reference_image(self):
+        uploaded = self.cleaned_data.get("reference_image")
+        if uploaded:
+            return validate_and_sanitize_image(
+                uploaded,
+                max_bytes=getattr(settings, "CUSTOMISATION_IMAGE_MAX_BYTES", 5 * 1024 * 1024),
+                max_width=getattr(settings, "CUSTOMISATION_IMAGE_MAX_WIDTH", 4000),
+                max_height=getattr(settings, "CUSTOMISATION_IMAGE_MAX_HEIGHT", 4000),
+            )
+        return None
+
+
 class OrderSubmissionForm(forms.Form):
     address = forms.ModelChoiceField(
         queryset=CustomerAddress.objects.none(),

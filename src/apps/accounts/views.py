@@ -166,10 +166,22 @@ def profile_view(request: HttpRequest) -> HttpResponse:
     else:
         form = CustomerProfileForm(instance=profile)
 
+    from apps.orders.models import CustomisationRequest, Order
+    from apps.wishlist.models import WishlistItem
+
     return render(
         request,
         "accounts/profile.html",
-        {"form": form, "profile": profile},
+        {
+            "form": form,
+            "profile": profile,
+            "account_stats": {
+                "addresses": CustomerAddress.objects.filter(customer=profile).count(),
+                "orders": Order.objects.filter(customer=profile).count(),
+                "customisations": CustomisationRequest.objects.filter(customer=profile).count(),
+                "wishlist": WishlistItem.objects.filter(customer=profile).count(),
+            },
+        },
     )
 
 

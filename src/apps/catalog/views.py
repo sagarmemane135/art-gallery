@@ -3,6 +3,7 @@ from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, render
 
 from apps.accounts.services import ensure_profile
+from apps.store_settings.models import StoreProfileSettings
 from apps.wishlist.models import WishlistItem
 
 from .models import Category
@@ -57,6 +58,14 @@ def product_detail_view(request: HttpRequest, slug: str) -> HttpResponse:
         profile = ensure_profile(request.user)
         in_wishlist = WishlistItem.objects.filter(customer=profile, product=product).exists()
 
+    store_cfg = StoreProfileSettings.get_solo()
+    product_url = request.build_absolute_uri(request.path)
+    product_whatsapp_url = store_cfg.whatsapp_support_url(
+        custom_message=(
+            f"Hi! I'm interested in '{product.name}' (INR {product.base_price}) — {product_url}"
+        )
+    )
+
     return render(
         request,
         "catalog/product_detail.html",
@@ -66,5 +75,6 @@ def product_detail_view(request: HttpRequest, slug: str) -> HttpResponse:
             "options": options,
             "sellable_quantity": sellable_quantity,
             "in_wishlist": in_wishlist,
+            "whatsapp_fab_url": product_whatsapp_url,
         },
     )

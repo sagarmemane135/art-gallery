@@ -20,6 +20,7 @@ from apps.notifications.services import notify_order_event
 from apps.store_settings.models import TaxInvoiceSettings
 
 from .models import (
+    CustomisationMessage,
     CustomisationRequest,
     Order,
     OrderItem,
@@ -199,7 +200,53 @@ def review_customisation_request(
     customisation.save(
         update_fields=["status", "creator_response", "reviewed_by", "reviewed_at", "updated_at"]
     )
+    if customisation.creator_response:
+        CustomisationMessage.objects.create(
+            customisation=customisation,
+            sender_role=CustomisationMessage.SenderRole.CREATOR,
+            sender=reviewer,
+            message=customisation.creator_response,
+        )
     return customisation
+
+
+@transaction.atomic
+def reply_to_customisation_clarification(
+    *,
+    profile: CustomerProfile,
+    customisation: CustomisationRequest,
+    message: str,
+    reference_image=None,
+) -> CustomisationMessage:
+    """Allow the owning customer to reply when status is needs_clarification, returning it to submitted (D-038)."""
+    if customisation.customer_id != profile.pk:
+        raise ValidationError("You do not have permission to reply to this customisation request.")
+    if customisation.status != CustomisationRequest.Status.NEEDS_CLARIFICATION:
+        raise ValidationError("Replies are only accepted when the creator requests clarification.")
+
+    cleaned = (message or "").strip()
+    if len(cleaned) < 2:
+        raise ValidationError("Please enter your clarification reply.")
+
+    sanitized_image = None
+    if reference_image is not None:
+        sanitized_image = validate_and_sanitize_image(
+            reference_image,
+            max_bytes=getattr(settings, "CUSTOMISATION_IMAGE_MAX_BYTES", 5 * 1024 * 1024),
+            max_width=getattr(settings, "CUSTOMISATION_IMAGE_MAX_WIDTH", 4000),
+            max_height=getattr(settings, "CUSTOMISATION_IMAGE_MAX_HEIGHT", 4000),
+        )
+
+    reply = CustomisationMessage.objects.create(
+        customisation=customisation,
+        sender_role=CustomisationMessage.SenderRole.CUSTOMER,
+        sender=profile.user,
+        message=cleaned,
+        reference_image=sanitized_image,
+    )
+    customisation.status = CustomisationRequest.Status.SUBMITTED
+    customisation.save(update_fields=["status", "updated_at"])
+    return reply
 
 
 def _generate_order_reference() -> str:

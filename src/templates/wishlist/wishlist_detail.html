@@ -8,13 +8,7 @@
         <p class="eyebrow-subtle">Saved Artworks</p>
         <h1 class="display-heading page-hero-title">My Wishlist</h1>
         {% if is_guest %}
-            <p class="lead">
-                Saved locally in this browser. Wishlist items do not reserve stock — sign in or register to keep them synced and prepare an order request.
-            </p>
-        {% else %}
-            <p class="lead">
-                Artworks you have saved for later. Stock is reserved only when the creator issues a final quote.
-            </p>
+            <span class="meta-chip meta-chip-muted">Saved locally in this browser</span>
         {% endif %}
     </div>
     {% if is_guest %}

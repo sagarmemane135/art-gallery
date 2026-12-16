@@ -12,6 +12,7 @@ from unfold.admin import ModelAdmin, StackedInline
 
 from .forms import IssueQuoteForm
 from .models import (
+    CustomisationMessage,
     CustomisationRequest,
     Order,
     OrderItem,
@@ -307,8 +308,27 @@ class OrderAdmin(ModelAdmin):
         return render(request, "admin/orders/issue_quote.html", context)
 
 
+class CustomisationMessageInline(StackedInline):
+    model = CustomisationMessage
+    extra = 0
+    can_delete = False
+    readonly_fields = ("sender_role", "message", "protected_message_image_link", "created_at")
+    fields = readonly_fields
+
+    def has_add_permission(self, request, obj=None) -> bool:
+        return False
+
+    @admin.display(description="Attachment (protected)")
+    def protected_message_image_link(self, obj: CustomisationMessage) -> str:
+        if not obj.pk or not obj.reference_image:
+            return "None"
+        url = reverse("orders:customisation_message_attachment", args=[obj.customisation_id, obj.pk])
+        return format_html('<a href="{}" target="_blank" rel="noopener">View image</a>', url)
+
+
 @admin.register(CustomisationRequest)
 class CustomisationRequestAdmin(ModelAdmin):
+    inlines = [CustomisationMessageInline]
     list_display = (
         "id",
         "customer",
@@ -363,3 +383,10 @@ class CustomisationRequestAdmin(ModelAdmin):
             obj.reviewed_by = request.user
             obj.reviewed_at = timezone.now()
         super().save_model(request, obj, form, change)
+        if change and "creator_response" in form.changed_data and (obj.creator_response or "").strip():
+            CustomisationMessage.objects.create(
+                customisation=obj,
+                sender_role=CustomisationMessage.SenderRole.CREATOR,
+                sender=request.user,
+                message=obj.creator_response.strip(),
+            )

@@ -14,6 +14,12 @@ urlpatterns = [
     path("customisations/", views.customisation_list_view, name="customisation_list"),
     path("customisations/new/<slug:slug>/", views.customisation_create_view, name="customisation_create"),
     path("customisations/<int:request_id>/", views.customisation_detail_view, name="customisation_detail"),
+    path("customisations/<int:request_id>/reply/", views.customisation_reply_view, name="customisation_reply"),
+    path(
+        "customisations/<int:request_id>/messages/<int:message_id>/attachment/",
+        views.customisation_message_attachment_view,
+        name="customisation_message_attachment",
+    ),
     path(
         "customisations/<int:request_id>/attachment/",
         views.customisation_attachment_view,

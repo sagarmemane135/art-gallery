@@ -6,7 +6,7 @@ from django.templatetags.static import static
 from apps.catalog.services import active_categories_queryset, published_products_queryset
 from apps.store_settings.models import StoreProfileSettings
 
-SERVICE_WORKER_JS = """const CACHE_NAME = "art-gallery-static-v28";
+SERVICE_WORKER_JS = """const CACHE_NAME = "art-gallery-static-v29";
 const OFFLINE_URL = "/offline/";
 const PRECACHE_URLS = [
   OFFLINE_URL,

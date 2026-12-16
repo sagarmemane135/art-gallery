@@ -154,9 +154,9 @@
         </div>
     </footer>
 
-    {% if whatsapp_support_url %}
+    {% if whatsapp_fab_url or whatsapp_support_url %}
         <a
-            href="{{ whatsapp_support_url }}"
+            href="{{ whatsapp_fab_url|default:whatsapp_support_url }}"
             target="_blank"
             rel="noopener"
             class="whatsapp-fab"

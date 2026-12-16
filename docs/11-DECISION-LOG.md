@@ -43,6 +43,7 @@ This log separates user-confirmed business decisions from technical recommendati
 | D-035 | Notifications & WhatsApp scope (U-008): Phase 1 uses transactional email notifications for key order events (with `NotificationLog` and failure isolation per FR-093) plus WhatsApp click-to-chat support and pre-filled order-specific WhatsApp links; paid WhatsApp Business API automation deferred behind a clean adapter | Approved |
 | D-036 | Installable mobile PWA support & mobile admin ergonomics: serve separate storefront (`/manifest.webmanifest`, `start_url: "/"`) and Seller Admin (`/admin-manifest.webmanifest`, `start_url: "/admin/"`) manifests, brand PNG icons, `/offline/` fallback, security-safe `/sw.js` (never caches `/admin/`, `/accounts/`, `/orders/`, `/payments/`, `/wishlist/`, `/media/`), mobile-first admin login UI, and anti-zoom/anti-overflow mobile CSS (`admin-mobile.css` + `site.css`) | Approved |
 | D-037 | Modern Storefront & Unfold Studio UI refresh (`UI-1`–`UI-3`): 100% offline/self-hosted system editorial serif + sans typography (zero external font CDNs), Warm Alabaster & Botanical Emerald palette, mobile bottom app tab bars (Storefront + Admin), split editorial hero, matted artwork cards, interactive option pill cards, 5-step order stepper, copy-to-clipboard payment fields, and Unfold `DASHBOARD_CALLBACK` Studio Command Center with sidebar icons & status badges | Approved |
+| D-038 | Customisation `needs_clarification` loop & context-aware WhatsApp FAB (`UI-5`): allow customers to reply in-app (with optional Pillow-validated photo) when a customisation request is marked `needs_clarification`, moving it back to `submitted` with a `CustomisationMessage` thread; pre-fill the floating WhatsApp button automatically with artwork/order/customisation context without overengineering per-page admin templates | Approved |
 
 ## B. Technical recommendations, not yet owner-approved
 
@@ -190,6 +191,15 @@ Earlier answers included `Q1 = a,b,c` and `Q6 = D`, but the exact question wordi
 - **Decision:** Keep 100% offline system typography (`--font-display` editorial serif + `--font-sans`), Warm Alabaster (`#f8f8f4`) & Botanical Emerald (`#14532d`) design system, native-style mobile bottom tab bars for both Storefront and Admin PWA, split editorial hero, matted artwork cards, interactive option cards, 5-step order stepper, one-tap copy-to-clipboard payment details, and Unfold `studio_dashboard_callback` with Material Symbols sidebar icons and status badges.
 - **Decision owner:** Project Owner
 - **Impacted documents/requirements:** `05-UI-UX-GUIDELINES.md`, `12-REQUIREMENTS-TRACEABILITY.md`, `13-MANUAL-MOBILE-UAT-GUIDE.md`, `CHANGELOG.md`, `FR-001`–`FR-107`, `NFR-001`, `NFR-007`
+- **Status:** Approved
+
+### D-038: Customisation Clarification Reply Loop & Context-Aware WhatsApp Links
+- **Date:** 2026-12-16
+- **Context/problem:** When the creator marked a `CustomisationRequest` as `needs_clarification`, customers had no in-app way to respond (`FR-042`), and clicking the WhatsApp button on an artwork detail page did not include the artwork's name/price/link.
+- **Options considered:** WhatsApp-only clarification vs. in-app `CustomisationMessage` reply thread + WhatsApp shortcut; per-page admin WhatsApp templates vs. automatic context-aware pre-filled messages.
+- **Decision:** Approved Option A (`CustomisationMessage` thread where customers can reply with optional Pillow-validated photo whenever status is `needs_clarification`, returning status to `submitted` for creator review) plus automatic context-aware WhatsApp FAB messages on Artwork Detail (name, INR price, URL), Order Detail (order reference), and Customisation Detail (request ID & artwork) without adding unnecessary per-page admin template fields.
+- **Decision owner:** Project Owner
+- **Impacted documents/requirements:** `01-SRS.md`, `04-BUSINESS-WORKFLOWS.md`, `07-API-DESIGN.md`, `12-REQUIREMENTS-TRACEABILITY.md`, `13-MANUAL-MOBILE-UAT-GUIDE.md`, `FR-042`, `FR-082`, `NFR-001`
 - **Status:** Approved
 
 ## F. Change control

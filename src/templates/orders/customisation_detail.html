@@ -13,7 +13,7 @@
     <div>
         <p class="eyebrow-subtle">Customisation Request #{{ customisation.pk }}</p>
         <h1 class="display-heading page-hero-title">{{ customisation.product.name }}</h1>
-        <p class="help-text" style="margin-top: 0.25rem;">Submitted {{ customisation.created_at|date:"d M Y, H:i" }}</p>
+        <p class="help-text" style="margin-top: 0.2rem;">Submitted {{ customisation.created_at|date:"d M Y, H:i" }}</p>
     </div>
     <span class="status-pill status-{{ customisation.status }}">{{ customisation.get_status_display }}</span>
 </section>
@@ -28,8 +28,8 @@
             <div class="product-description">{{ customisation.description|linebreaks }}</div>
 
             {% if customisation.reference_image %}
-                <div style="margin-top: 1.25rem;">
-                    <h3 style="margin: 0 0 0.5rem; font-size: 0.95rem;">Attached Reference Image</h3>
+                <div style="margin-top: 1.15rem;">
+                    <h3 style="margin: 0 0 0.5rem; font-size: 0.92rem;">Reference Image</h3>
                     <div class="reference-image-box">
                         <img
                             src="{% url 'orders:customisation_attachment' customisation.pk %}"
@@ -40,6 +40,60 @@
                 </div>
             {% endif %}
         </section>
+
+        {% if thread_messages %}
+            <section class="studio-card">
+                <h2 class="display-heading" style="margin: 0 0 0.85rem; font-size: 1.2rem;">Clarification History</h2>
+                <div class="thread-list">
+                    {% for msg in thread_messages %}
+                        <div class="thread-bubble thread-{{ msg.sender_role }}">
+                            <div class="thread-meta">
+                                <strong>{% if msg.sender_role == "creator" %}Creator{% else %}You{% endif %}</strong>
+                                <span>{{ msg.created_at|date:"d M Y, H:i" }}</span>
+                            </div>
+                            <p style="margin: 0.3rem 0 0;">{{ msg.message|linebreaksbr }}</p>
+                            {% if msg.reference_image %}
+                                <div class="reference-image-box" style="margin-top: 0.65rem; max-width: 240px;">
+                                    <img
+                                        src="{% url 'orders:customisation_message_attachment' customisation.pk msg.pk %}"
+                                        alt="Clarification reference image"
+                                        class="reference-image-preview"
+                                    >
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </section>
+        {% endif %}
+
+        {% if reply_form %}
+            <section class="studio-card quote-highlight-card" x-data="{ previewUrl: '' }">
+                <p class="eyebrow-subtle" style="margin-bottom: 0.2rem;">Action Needed</p>
+                <h2 class="display-heading" style="margin: 0 0 0.75rem; font-size: 1.25rem;">Reply to Creator</h2>
+                <form method="post" action="{% url 'orders:customisation_reply' customisation.pk %}" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+                    {% for field in reply_form %}
+                        <div class="form-group">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {% if field.name == "reference_image" %}
+                                <div @change="const f = $event.target.files && $event.target.files[0]; previewUrl = f ? URL.createObjectURL(f) : '';">
+                                    {{ field }}
+                                </div>
+                                <template x-if="previewUrl">
+                                    <div class="reference-image-box" style="margin-top: 0.65rem; max-width: 240px;">
+                                        <img :src="previewUrl" alt="Selected photo preview" class="reference-image-preview">
+                                    </div>
+                                </template>
+                            {% else %}
+                                {{ field }}
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-primary">Send Clarification Reply</button>
+                </form>
+            </section>
+        {% endif %}
     </div>
 
     <aside class="studio-stack">
@@ -52,12 +106,14 @@
                 </div>
             {% else %}
                 <div class="notice-box" style="margin-top: 0;">
-                    Awaiting review by the creator. Feasibility and any price impact are confirmed only after creator review.
+                    Awaiting review by the creator.
                 </div>
             {% endif %}
-            <div class="actions-row" style="margin-top: 1.15rem;">
-                <a href="{% url 'catalog:product_detail' customisation.product.slug %}" class="btn btn-primary btn-sm">View Artwork</a>
-                <a href="{% url 'orders:customisation_list' %}" class="btn btn-secondary btn-sm">All Requests</a>
+            <div class="actions-row" style="margin-top: 1.1rem;">
+                {% if customisation_whatsapp_url %}
+                    <a href="{{ customisation_whatsapp_url }}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Discuss on WhatsApp</a>
+                {% endif %}
+                <a href="{% url 'catalog:product_detail' customisation.product.slug %}" class="btn btn-secondary btn-sm">View Artwork</a>
             </div>
         </section>
     </aside>

@@ -14,8 +14,12 @@ from apps.payments.forms import PaymentSubmissionForm
 from apps.payments.services import get_active_payment_instructions
 from apps.store_settings.models import StoreProfileSettings, TaxInvoiceSettings
 
-from .forms import CustomisationRequestForm, OrderSubmissionForm
-from .models import CustomisationRequest, Order, OrderPrepItem, OrderQuote
+from .forms import (
+    CustomisationClarificationReplyForm,
+    CustomisationRequestForm,
+    OrderSubmissionForm,
+)
+from .models import CustomisationMessage, CustomisationRequest, Order, OrderPrepItem, OrderQuote
 from .services import (
     add_to_order_prep,
     approve_order_quote,
@@ -23,6 +27,7 @@ from .services import (
     get_order_prep_summary,
     reject_order_quote,
     remove_order_prep_item,
+    reply_to_customisation_clarification,
     submit_customisation_request,
     submit_order_request,
     update_order_prep_quantity,
@@ -168,17 +173,91 @@ def customisation_create_view(request: HttpRequest, slug: str) -> HttpResponse:
 
 @login_required
 def customisation_detail_view(request: HttpRequest, request_id: int) -> HttpResponse:
-    """View a single customisation request (strictly owner-scoped)."""
+    """View a single customisation request, Q&A thread, and clarification reply form (owner-scoped)."""
     profile = ensure_profile(request.user)
     customisation = get_object_or_404(
-        CustomisationRequest.objects.select_related("product", "option"),
+        CustomisationRequest.objects.select_related("product", "option").prefetch_related("messages"),
         pk=request_id,
         customer=profile,
+    )
+    reply_form = (
+        CustomisationClarificationReplyForm()
+        if customisation.status == CustomisationRequest.Status.NEEDS_CLARIFICATION
+        else None
+    )
+    store_cfg = StoreProfileSettings.get_solo()
+    customisation_whatsapp_url = store_cfg.whatsapp_support_url(
+        custom_message=(
+            f"Hello! Regarding customisation request #{customisation.pk} "
+            f"for '{customisation.product.name}'."
+        )
     )
     return render(
         request,
         "orders/customisation_detail.html",
-        {"customisation": customisation},
+        {
+            "customisation": customisation,
+            "thread_messages": list(customisation.messages.all()),
+            "reply_form": reply_form,
+            "customisation_whatsapp_url": customisation_whatsapp_url,
+            "whatsapp_fab_url": customisation_whatsapp_url,
+        },
+    )
+
+
+@login_required
+@require_POST
+def customisation_reply_view(request: HttpRequest, request_id: int) -> HttpResponse:
+    """Allow customer to reply when creator requests clarification (D-038)."""
+    profile = ensure_profile(request.user)
+    customisation = get_object_or_404(CustomisationRequest, pk=request_id, customer=profile)
+    form = CustomisationClarificationReplyForm(request.POST, request.FILES)
+    if not form.is_valid():
+        first_err = next(iter(form.errors.values()))[0]
+        messages.error(request, first_err)
+        return redirect("orders:customisation_detail", request_id=customisation.pk)
+
+    try:
+        reply_to_customisation_clarification(
+            profile=profile,
+            customisation=customisation,
+            message=form.cleaned_data["message"],
+            reference_image=form.cleaned_data.get("reference_image"),
+        )
+    except ValidationError as exc:
+        messages.error(request, exc.messages[0])
+    else:
+        messages.success(
+            request,
+            "Your clarification reply has been sent to the creator for review.",
+        )
+    return redirect("orders:customisation_detail", request_id=customisation.pk)
+
+
+@login_required
+def customisation_message_attachment_view(
+    request: HttpRequest, request_id: int, message_id: int
+) -> HttpResponse:
+    """Serve a clarification reply attachment strictly to owner or staff creator."""
+    qs = CustomisationMessage.objects.select_related("customisation__customer__user")
+    if request.user.is_staff:
+        msg = get_object_or_404(qs, pk=message_id, customisation_id=request_id)
+    else:
+        profile = ensure_profile(request.user)
+        msg = get_object_or_404(
+            qs,
+            pk=message_id,
+            customisation_id=request_id,
+            customisation__customer=profile,
+        )
+
+    if not msg.reference_image:
+        raise Http404("No attachment on this message.")
+
+    content_type, _ = mimetypes.guess_type(msg.reference_image.name)
+    return FileResponse(
+        msg.reference_image.open("rb"),
+        content_type=content_type or "application/octet-stream",
     )
 
 
@@ -301,6 +380,7 @@ def order_detail_view(request: HttpRequest, order_reference: str) -> HttpRespons
             "payment_submissions": list(order.payment_submissions.all()),
             "shipment": getattr(order, "shipment", None),
             "order_whatsapp_url": order_whatsapp_url,
+            "whatsapp_fab_url": order_whatsapp_url,
         },
     )
 

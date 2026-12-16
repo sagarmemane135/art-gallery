@@ -7,12 +7,9 @@
     <div>
         <p class="eyebrow-subtle">Bespoke Studio Requests</p>
         <h1 class="display-heading page-hero-title">My Customisation Requests</h1>
-        <p class="lead">
-            Track bespoke artwork enquiries you have shared with the creator. Requests are reviewed for feasibility before any final price is confirmed.
-        </p>
     </div>
     <div class="page-hero-actions">
-        <a href="{% url 'catalog:gallery_list' %}" class="btn btn-secondary">Browse Artworks</a>
+        <a href="{% url 'catalog:gallery_list' %}" class="btn btn-secondary btn-sm">Browse Artworks</a>
     </div>
 </section>
 
@@ -60,8 +57,8 @@
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/></svg>
             </div>
             <h2 class="display-heading empty-state-title">No customisation requests yet</h2>
-            <p class="help-text empty-state-copy">Open any customisable artwork in the gallery to request personal colours, framing, or bespoke touches with an optional reference photo.</p>
-            <a href="{% url 'catalog:gallery_list' %}" class="btn btn-primary">Explore Customisable Artworks</a>
+            <p class="help-text empty-state-copy">Open any customisable artwork in the gallery to request personal touches with an optional reference photo.</p>
+            <a href="{% url 'catalog:gallery_list' %}" class="btn btn-primary">Browse Artworks</a>
         </div>
     {% endif %}
 </section>

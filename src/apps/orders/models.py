@@ -123,6 +123,41 @@ class CustomisationRequest(models.Model):
         return f"Customisation #{self.pk} — {self.product.name} ({self.get_status_display()})"
 
 
+class CustomisationMessage(models.Model):
+    """Q&A clarification message thread on a CustomisationRequest (FR-042, D-038)."""
+
+    class SenderRole(models.TextChoices):
+        CUSTOMER = "customer", "Customer"
+        CREATOR = "creator", "Creator"
+
+    customisation = models.ForeignKey(
+        CustomisationRequest,
+        on_delete=models.CASCADE,
+        related_name="messages",
+    )
+    sender_role = models.CharField(max_length=16, choices=SenderRole.choices)
+    sender = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="customisation_messages",
+    )
+    message = models.TextField()
+    reference_image = models.ImageField(
+        upload_to=customisation_image_upload_to,
+        blank=True,
+        null=True,
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at", "id"]
+
+    def __str__(self) -> str:
+        return f"Customisation #{self.customisation_id} ({self.get_sender_role_display()})"
+
+
 class Order(models.Model):
     """Customer order request and lifecycle record with immutable address/total snapshots (FR-050 to FR-059)."""
 
