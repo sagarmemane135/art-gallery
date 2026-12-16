@@ -3,8 +3,15 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}Art Gallery{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>{% block title %}{{ store_profile.store_name|default:"Art Gallery" }}{% endblock %}</title>
+    <meta name="theme-color" content="#15803d">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="{{ store_profile.store_name|default:'Art Gallery' }}">
+    <link rel="manifest" href="{% url 'core:manifest' %}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'icons/apple-touch-icon.png' %}">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2315803d'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='32' font-weight='700' fill='%23ffffff'>A</text></svg>">
     <link rel="stylesheet" href="{% static 'css/site.css' %}">
     <script src="{% static 'js/htmx.min.js' %}" defer></script>
@@ -13,9 +20,12 @@
 </head>
 <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
     <a class="skip-link" href="#main-content">Skip to main content</a>
-    <header class="site-header" x-data="{ menuOpen: false }">
+    <header class="site-header" x-data="{ menuOpen: false, accountOpen: false }" @keydown.escape.window="menuOpen = false; accountOpen = false">
         <div class="container header-inner">
-            <a href="{% url 'core:home' %}" class="brand">{{ store_profile.store_name|default:"Art Gallery" }}</a>
+            <a href="{% url 'core:home' %}" class="brand">
+                <img src="{% static 'icons/icon-192.png' %}" alt="" class="brand-mark" width="32" height="32" aria-hidden="true">
+                <span class="brand-text">{{ store_profile.store_name|default:"Art Gallery" }}</span>
+            </a>
 
             <button
                 type="button"
@@ -25,7 +35,7 @@
                 @click="menuOpen = !menuOpen"
             >
                 <span class="sr-only">Toggle navigation menu</span>
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
                     <path x-show="!menuOpen" d="M4 7h16M4 12h16M4 17h16" />
                     <path x-show="menuOpen" x-cloak d="M6 6l12 12M18 6l-12 12" />
                 </svg>
@@ -38,23 +48,64 @@
                 class="site-nav"
                 :class="{ 'site-nav-open': menuOpen }"
             >
-                <a href="{% url 'core:home' %}">Home</a>
-                <a href="{% url 'catalog:gallery_list' %}">Gallery</a>
-                <a href="{% url 'wishlist:detail' %}">Wishlist</a>
-                {% if user.is_authenticated %}
-                    <a href="{% url 'orders:prep_list' %}">Order Bag</a>
-                    <a href="{% url 'orders:order_list' %}">Orders</a>
-                    <a href="{% url 'orders:customisation_list' %}">Customisations</a>
-                    <a href="{% url 'accounts:profile' %}">Profile</a>
-                    <a href="{% url 'accounts:address_list' %}">Addresses</a>
-                    <form method="post" action="{% url 'accounts:logout' %}" class="inline-form nav-logout-form">
-                        {% csrf_token %}
-                        <button type="submit" class="nav-button">Sign out</button>
-                    </form>
-                {% else %}
-                    <a href="{% url 'accounts:login' %}">Sign in</a>
-                    <a href="{% url 'accounts:register' %}" class="nav-cta">Register</a>
-                {% endif %}
+                <div class="nav-group nav-group-primary">
+                    <span class="nav-section-label">Explore</span>
+                    <a href="{% url 'core:home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}is-active{% endif %}" {% if request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %}>Home</a>
+                    <a href="{% url 'catalog:gallery_list' %}" class="nav-link {% if request.resolver_match.app_name == 'catalog' %}is-active{% endif %}" {% if request.resolver_match.app_name == 'catalog' %}aria-current="page"{% endif %}>Gallery</a>
+                    <a href="{% url 'wishlist:detail' %}" class="nav-link {% if request.resolver_match.app_name == 'wishlist' %}is-active{% endif %}" {% if request.resolver_match.app_name == 'wishlist' %}aria-current="page"{% endif %}>Wishlist</a>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'orders:prep_list' %}" class="nav-link {% if request.resolver_match.url_name == 'prep_list' %}is-active{% endif %}">Order Bag</a>
+                        <a href="{% url 'orders:order_list' %}" class="nav-link {% if request.resolver_match.url_name == 'order_list' or request.resolver_match.url_name == 'order_detail' %}is-active{% endif %}">Orders</a>
+                    {% endif %}
+                </div>
+
+                <div class="nav-group nav-group-account">
+                    {% if user.is_authenticated %}
+                        <span class="nav-section-label">My Account</span>
+                        <!-- Desktop account dropdown -->
+                        <div class="account-menu" @click.outside="accountOpen = false">
+                            <button
+                                type="button"
+                                class="account-trigger"
+                                :aria-expanded="accountOpen.toString()"
+                                @click="accountOpen = !accountOpen"
+                            >
+                                <span class="account-avatar" aria-hidden="true">{{ user.email|slice:":1"|upper }}</span>
+                                <span class="account-trigger-label">Account</span>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                                    <path d="M6 9l6 6 6-6" />
+                                </svg>
+                            </button>
+                            <div class="account-dropdown" x-show="accountOpen" x-cloak>
+                                <div class="account-dropdown-header">
+                                    <span class="account-dropdown-email">{{ user.email }}</span>
+                                </div>
+                                <a href="{% url 'accounts:profile' %}" class="account-dropdown-item">Profile</a>
+                                <a href="{% url 'accounts:address_list' %}" class="account-dropdown-item">Addresses</a>
+                                <a href="{% url 'orders:customisation_list' %}" class="account-dropdown-item">Customisations</a>
+                                <div class="account-dropdown-divider"></div>
+                                <form method="post" action="{% url 'accounts:logout' %}" class="inline-form nav-logout-form">
+                                    {% csrf_token %}
+                                    <button type="submit" class="account-dropdown-item account-dropdown-logout">Sign out</button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Mobile inline account links -->
+                        <div class="mobile-account-links">
+                            <a href="{% url 'orders:customisation_list' %}" class="nav-link {% if request.resolver_match.url_name == 'customisation_list' %}is-active{% endif %}">Customisations</a>
+                            <a href="{% url 'accounts:profile' %}" class="nav-link {% if request.resolver_match.url_name == 'profile' %}is-active{% endif %}">Profile</a>
+                            <a href="{% url 'accounts:address_list' %}" class="nav-link {% if request.resolver_match.url_name == 'address_list' %}is-active{% endif %}">Addresses</a>
+                            <form method="post" action="{% url 'accounts:logout' %}" class="inline-form nav-logout-form">
+                                {% csrf_token %}
+                                <button type="submit" class="nav-button nav-button-logout">Sign out</button>
+                            </form>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'accounts:login' %}" class="nav-link nav-signin {% if request.resolver_match.url_name == 'login' %}is-active{% endif %}">Sign in</a>
+                        <a href="{% url 'accounts:register' %}" class="nav-cta">Register</a>
+                    {% endif %}
+                </div>
             </nav>
         </div>
     </header>
@@ -72,14 +123,63 @@
 
     <footer class="site-footer">
         <div class="container footer-inner">
-            <p style="margin: 0;">{{ store_profile.store_name|default:"Art Gallery" }} &middot; Creator-led Art Gallery &middot; India</p>
-            {% if whatsapp_support_url %}
-                <a href="{{ whatsapp_support_url }}" target="_blank" rel="noopener" class="text-link">
-                    WhatsApp Support
-                </a>
-            {% endif %}
+            <div class="footer-brand-block">
+                <p class="footer-title">{{ store_profile.store_name|default:"Art Gallery" }}</p>
+                <p class="footer-sub">Creator-led Handmade Art Gallery &middot; India</p>
+            </div>
         </div>
     </footer>
+
+    {% if whatsapp_support_url %}
+        <a
+            href="{{ whatsapp_support_url }}"
+            target="_blank"
+            rel="noopener"
+            class="whatsapp-fab"
+            aria-label="Chat on WhatsApp Support"
+            title="WhatsApp Support"
+        >
+            <svg width="28" height="28" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+                <path d="M16.01 3.2C8.94 3.2 3.2 8.94 3.2 16.01c0 2.26.59 4.46 1.71 6.4L3.1 28.9l6.67-1.75a12.75 12.75 0 0 0 6.24 1.62h.01c7.06 0 12.8-5.74 12.8-12.79 0-3.42-1.33-6.63-3.75-9.05A12.7 12.7 0 0 0 16.01 3.2zm0 23.4h-.01a10.6 10.6 0 0 1-5.41-1.48l-.39-.23-3.96 1.04 1.06-3.86-.25-.4a10.57 10.57 0 0 1-1.63-5.66c0-5.85 4.76-10.61 10.61-10.61 2.83 0 5.5 1.1 7.5 3.11a10.55 10.55 0 0 1 3.1 7.51c0 5.85-4.76 10.58-10.62 10.58zm5.82-7.95c-.32-.16-1.89-.93-2.18-1.04-.29-.11-.5-.16-.72.16-.21.32-.82 1.04-1.01 1.25-.19.21-.37.24-.69.08-.32-.16-1.35-.5-2.57-1.59-.95-.85-1.59-1.9-1.78-2.22-.19-.32-.02-.49.14-.65.14-.14.32-.37.48-.56.16-.19.21-.32.32-.53.11-.21.05-.4-.03-.56-.08-.16-.72-1.73-.98-2.37-.26-.62-.52-.54-.72-.55h-.61c-.21 0-.56.08-.85.4-.29.32-1.12 1.09-1.12 2.66 0 1.57 1.15 3.09 1.31 3.3.16.21 2.26 3.45 5.47 4.84.76.33 1.36.53 1.82.68.77.24 1.46.21 2.01.13.61-.09 1.89-.77 2.15-1.52.27-.75.27-1.39.19-1.52-.08-.13-.29-.21-.61-.37z"/>
+            </svg>
+        </a>
+    {% endif %}
+
+    <nav class="mobile-tab-bar" aria-label="Mobile quick navigation">
+        <a href="{% url 'core:home' %}" class="mobile-tab {% if request.resolver_match.url_name == 'home' %}is-active{% endif %}" {% if request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/>
+            </svg>
+            <span>Home</span>
+        </a>
+        <a href="{% url 'catalog:gallery_list' %}" class="mobile-tab {% if request.resolver_match.app_name == 'catalog' %}is-active{% endif %}" {% if request.resolver_match.app_name == 'catalog' %}aria-current="page"{% endif %}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+            </svg>
+            <span>Gallery</span>
+        </a>
+        <a href="{% url 'wishlist:detail' %}" class="mobile-tab {% if request.resolver_match.app_name == 'wishlist' %}is-active{% endif %}" {% if request.resolver_match.app_name == 'wishlist' %}aria-current="page"{% endif %}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 20.5s-7.5-4.8-9.5-9.2C1.2 8.2 3.1 4.5 6.8 4.5c2 0 3.6 1.1 5.2 2.9 1.6-1.8 3.2-2.9 5.2-2.9 3.7 0 5.6 3.7 4.3 6.8-2 4.4-9.5 9.2-9.5 9.2z"/>
+            </svg>
+            <span>Wishlist</span>
+        </a>
+        {% if user.is_authenticated %}
+            <a href="{% url 'orders:order_list' %}" class="mobile-tab {% if request.resolver_match.app_name == 'orders' %}is-active{% endif %}">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/>
+                </svg>
+                <span>Orders</span>
+            </a>
+        {% else %}
+            <a href="{% url 'accounts:login' %}" class="mobile-tab {% if request.resolver_match.app_name == 'accounts' %}is-active{% endif %}">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="8" r="4"/><path d="M4 20c1.6-3.5 4.5-5 8-5s6.4 1.5 8 5"/>
+                </svg>
+                <span>Sign in</span>
+            </a>
+        {% endif %}
+    </nav>
     {% if user.is_authenticated %}
     <script>
         (function () {
@@ -106,6 +206,13 @@
         })();
     </script>
     {% endif %}
+    <script>
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", function () {
+                navigator.serviceWorker.register("{% url 'core:service_worker' %}", { scope: "/" }).catch(function () {});
+            });
+        }
+    </script>
     {% block extra_scripts %}{% endblock %}
 </body>
 </html>

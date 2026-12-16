@@ -12,11 +12,34 @@
 <section class="gallery-header">
     <div class="section-header">
         <div>
-            <p class="eyebrow">Order Reference</p>
-            <h1 style="margin: 0;">{{ order.order_reference }}</h1>
+            <p class="eyebrow-subtle">Order Reference</p>
+            <h1 class="display-heading" style="margin: 0;">{{ order.order_reference }}</h1>
         </div>
         <span class="status-pill status-{{ order.status }}">{{ order.get_status_display }}</span>
     </div>
+
+    <ol class="order-stepper" aria-label="Order progress">
+        <li class="stepper-step is-done">
+            <span class="stepper-dot">1</span>
+            <span class="stepper-label">Requested</span>
+        </li>
+        <li class="stepper-step {% if order.status == 'awaiting_customer_quote_decision' %}is-current{% elif order.status in 'quote_approved,awaiting_payment,payment_under_review,payment_verified,processing,shipped,delivered,closed' %}is-done{% endif %}">
+            <span class="stepper-dot">2</span>
+            <span class="stepper-label">Quoted</span>
+        </li>
+        <li class="stepper-step {% if order.status in 'quote_approved,awaiting_payment,payment_under_review' %}is-current{% elif order.status in 'payment_verified,processing,shipped,delivered,closed' %}is-done{% endif %}">
+            <span class="stepper-dot">3</span>
+            <span class="stepper-label">Approved</span>
+        </li>
+        <li class="stepper-step {% if order.status == 'payment_verified' or order.status == 'processing' %}is-current{% elif order.status in 'shipped,delivered,closed' %}is-done{% endif %}">
+            <span class="stepper-dot">4</span>
+            <span class="stepper-label">Verified</span>
+        </li>
+        <li class="stepper-step {% if order.status == 'shipped' %}is-current{% elif order.status in 'delivered,closed' %}is-done{% endif %}">
+            <span class="stepper-dot">5</span>
+            <span class="stepper-label">Delivered</span>
+        </li>
+    </ol>
 </section>
 
 <div class="prep-layout store-section">
@@ -91,7 +114,10 @@
                                 <h3 style="margin: 0 0 0.4rem;">{{ pm.instruction.display_name }}</h3>
                                 {% if pm.instruction.method == "upi" %}
                                     {% if pm.instruction.upi_id %}
-                                        <p style="margin: 0.25rem 0;"><strong>UPI ID:</strong> <code>{{ pm.instruction.upi_id }}</code></p>
+                                        <div class="copy-field-row" x-data="{ copied: false }">
+                                            <p style="margin: 0;"><strong>UPI ID:</strong> <code>{{ pm.instruction.upi_id }}</code></p>
+                                            <button type="button" class="copy-chip-btn" @click="navigator.clipboard && navigator.clipboard.writeText('{{ pm.instruction.upi_id|escapejs }}'); copied = true; setTimeout(() => copied = false, 2000)" x-text="copied ? 'Copied!' : 'Copy'">Copy</button>
+                                        </div>
                                     {% endif %}
                                     {% if pm.instruction.payee_name %}
                                         <p style="margin: 0.25rem 0;"><strong>Payee:</strong> {{ pm.instruction.payee_name }}</p>
@@ -106,8 +132,18 @@
                                     {% endif %}
                                 {% else %}
                                     {% if pm.instruction.bank_account_name %}<p style="margin: 0.2rem 0;"><strong>Account Name:</strong> {{ pm.instruction.bank_account_name }}</p>{% endif %}
-                                    {% if pm.instruction.bank_account_number %}<p style="margin: 0.2rem 0;"><strong>Account Number:</strong> <code>{{ pm.instruction.bank_account_number }}</code></p>{% endif %}
-                                    {% if pm.instruction.bank_ifsc %}<p style="margin: 0.2rem 0;"><strong>IFSC:</strong> <code>{{ pm.instruction.bank_ifsc }}</code></p>{% endif %}
+                                    {% if pm.instruction.bank_account_number %}
+                                        <div class="copy-field-row" x-data="{ copied: false }">
+                                            <p style="margin: 0;"><strong>Account Number:</strong> <code>{{ pm.instruction.bank_account_number }}</code></p>
+                                            <button type="button" class="copy-chip-btn" @click="navigator.clipboard && navigator.clipboard.writeText('{{ pm.instruction.bank_account_number|escapejs }}'); copied = true; setTimeout(() => copied = false, 2000)" x-text="copied ? 'Copied!' : 'Copy'">Copy</button>
+                                        </div>
+                                    {% endif %}
+                                    {% if pm.instruction.bank_ifsc %}
+                                        <div class="copy-field-row" x-data="{ copied: false }">
+                                            <p style="margin: 0;"><strong>IFSC:</strong> <code>{{ pm.instruction.bank_ifsc }}</code></p>
+                                            <button type="button" class="copy-chip-btn" @click="navigator.clipboard && navigator.clipboard.writeText('{{ pm.instruction.bank_ifsc|escapejs }}'); copied = true; setTimeout(() => copied = false, 2000)" x-text="copied ? 'Copied!' : 'Copy'">Copy</button>
+                                        </div>
+                                    {% endif %}
                                     {% if pm.instruction.bank_name %}<p style="margin: 0.2rem 0;"><strong>Bank:</strong> {{ pm.instruction.bank_name }}</p>{% endif %}
                                 {% endif %}
                                 {% if pm.instruction.instructions %}

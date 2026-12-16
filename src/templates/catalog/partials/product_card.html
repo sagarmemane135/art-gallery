@@ -14,14 +14,8 @@
                 </div>
             {% endif %}
         {% endwith %}
-    </a>
-    <div class="artwork-card-body">
-        <p class="artwork-category">{{ product.category.name }}</p>
-        <h3 class="artwork-title">
-            <a href="{% url 'catalog:product_detail' product.slug %}">{{ product.name }}</a>
-        </h3>
-        <div class="artwork-meta-row">
-            <p class="artwork-price">&#8377;{{ product.base_price }}</p>
+
+        <div class="artwork-badges-top">
             {% if product.inventory and product.inventory.sellable_quantity > 0 %}
                 {% if product.inventory.sellable_quantity <= 3 %}
                     <span class="stock-badge stock-low">Only {{ product.inventory.sellable_quantity }} left</span>
@@ -32,8 +26,20 @@
                 <span class="stock-badge stock-out">Out of stock</span>
             {% endif %}
         </div>
-        {% if product.options.all %}
-            <p class="help-text">Optional framing/add-ons available</p>
+        {% if product.is_customisable %}
+            <span class="artwork-custom-pill">Customisable</span>
         {% endif %}
+    </a>
+    <div class="artwork-card-body">
+        <p class="artwork-category">{{ product.category.name }}</p>
+        <h3 class="artwork-title">
+            <a href="{% url 'catalog:product_detail' product.slug %}">{{ product.name }}</a>
+        </h3>
+        <div class="artwork-meta-row">
+            <p class="artwork-price">&#8377;{{ product.base_price }}</p>
+            {% if product.options.all %}
+                <span class="artwork-options-hint">+ Framing options</span>
+            {% endif %}
+        </div>
     </div>
 </article>

@@ -1,11 +1,16 @@
 {% extends "base.html" %}
 
-{% block title %}Sign in — Art Gallery{% endblock %}
+{% block title %}Sign in — {{ store_profile.store_name|default:"Art Gallery" }}{% endblock %}
 
 {% block content %}
 <section class="card auth-card">
-    <h1>Sign in</h1>
-    <form method="post" novalidate>
+    <div class="auth-header">
+        <p class="eyebrow">Welcome Back</p>
+        <h1>Sign in to your account</h1>
+        <p class="auth-subtitle">Access your wishlist, customisation requests, quotes, and saved delivery addresses.</p>
+    </div>
+
+    <form method="post" novalidate x-data="{ showPw: false }">
         {% csrf_token %}
         {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
         {% if form.non_field_errors %}
@@ -15,20 +20,43 @@
         {% for field in form %}
             <div class="form-group">
                 <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                {{ field }}
+                {% if field.name == "password" %}
+                    <div class="password-input-wrap">
+                        <input
+                            :type="showPw ? 'text' : 'password'"
+                            type="password"
+                            name="{{ field.html_name }}"
+                            id="{{ field.id_for_label }}"
+                            autocomplete="current-password"
+                            placeholder="Enter your password"
+                            required
+                        >
+                        <button
+                            type="button"
+                            class="password-toggle-btn"
+                            @click="showPw = !showPw"
+                            :aria-label="showPw ? 'Hide password' : 'Show password'"
+                            x-text="showPw ? 'Hide' : 'Show'"
+                        >Show</button>
+                    </div>
+                {% else %}
+                    {{ field }}
+                {% endif %}
                 {% if field.errors %}
                     <ul class="field-errors">{{ field.errors }}</ul>
                 {% endif %}
             </div>
         {% endfor %}
 
-        <button type="submit" class="btn btn-primary">Sign in</button>
+        <button type="submit" class="btn btn-primary btn-block">Sign in</button>
     </form>
 
-    <p class="help-text">
-        <a href="{% url 'accounts:password_reset' %}">Forgot password?</a> &middot;
-        <a href="{% url 'accounts:resend_verification' %}">Resend verification email</a>
-    </p>
-    <p class="help-text">New here? <a href="{% url 'accounts:register' %}">Create an account</a>.</p>
+    <div class="auth-footer">
+        <p class="help-text">
+            <a href="{% url 'accounts:password_reset' %}">Forgot password?</a> &middot;
+            <a href="{% url 'accounts:resend_verification' %}">Resend verification email</a>
+        </p>
+        <p class="help-text">New here? <a href="{% url 'accounts:register' %}">Create an account</a>.</p>
+    </div>
 </section>
 {% endblock %}

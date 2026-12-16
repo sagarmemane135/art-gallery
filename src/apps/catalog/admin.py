@@ -1,7 +1,9 @@
 from django import forms
 from django.contrib import admin, messages
 from django.core.exceptions import ValidationError
+from django.utils.html import format_html
 from unfold.admin import ModelAdmin, StackedInline
+from unfold.decorators import display
 
 from .media_utils import validate_and_sanitize_image
 from .models import CatalogPriceAuditLog, Category, Product, ProductImage, ProductOption
@@ -39,7 +41,30 @@ class ProductImageInline(StackedInline):
     model = ProductImage
     form = ProductImageAdminForm
     extra = 0
-    fields = ("image", "alt_text", "display_order", "is_primary")
+    verbose_name = "Artwork image"
+    verbose_name_plural = "Artwork images"
+    readonly_fields = ("image_preview",)
+    fields = ("image_preview", "image", "alt_text", "is_primary", "display_order")
+
+    @admin.display(description="Preview")
+    def image_preview(self, obj: ProductImage) -> str:
+        if obj and obj.pk and obj.image:
+            return format_html(
+                '<div class="ag-img-preview-box">'
+                '<a href="{}" target="_blank" rel="noopener" title="Open full image">'
+                '<img src="{}" alt="{}" class="ag-img-preview">'
+                "</a>"
+                '<span class="ag-img-preview-caption">Uploaded &middot; tap to view full size</span>'
+                "</div>",
+                obj.image.url,
+                obj.image.url,
+                obj.alt_text or obj.product.name,
+            )
+        return format_html(
+            '<div class="ag-img-preview-box">'
+            '<div class="ag-img-preview-placeholder">Select an image below to preview</div>'
+            "</div>"
+        )
 
 
 @admin.register(Category)
@@ -54,19 +79,64 @@ class CategoryAdmin(ModelAdmin):
 @admin.register(Product)
 class ProductAdmin(ModelAdmin):
     list_display = (
+        "primary_thumbnail",
         "name",
         "category",
         "base_price",
-        "publication_status",
+        "publication_status_badge",
         "is_customisable",
         "updated_at",
     )
+    list_display_links = ("primary_thumbnail", "name")
     list_filter = ("publication_status", "category", "is_customisable")
     search_fields = ("name", "slug", "description")
     prepopulated_fields = {"slug": ("name",)}
     readonly_fields = ("created_at", "updated_at")
+    fieldsets = (
+        (
+            "Artwork Details",
+            {
+                "fields": ("category", "name", "slug", "description"),
+            },
+        ),
+        (
+            "Pricing & Customisation",
+            {
+                "fields": ("base_price", "is_customisable"),
+            },
+        ),
+        (
+            "Publication & Timestamps",
+            {
+                "fields": ("publication_status", "created_at", "updated_at"),
+            },
+        ),
+    )
     inlines = [ProductImageInline, ProductOptionInline]
     actions = ["action_publish", "action_unpublish", "action_archive"]
+
+    @display(
+        description="Status",
+        label={
+            Product.PublicationStatus.PUBLISHED: "success",
+            Product.PublicationStatus.DRAFT: "warning",
+            Product.PublicationStatus.UNPUBLISHED: "info",
+            Product.PublicationStatus.ARCHIVED: "danger",
+        },
+    )
+    def publication_status_badge(self, obj: Product) -> str:
+        return obj.publication_status
+
+    @admin.display(description="Image")
+    def primary_thumbnail(self, obj: Product) -> str:
+        img = obj.images.order_by("-is_primary", "display_order", "id").first()
+        if img and img.image:
+            return format_html(
+                '<img src="{}" alt="{}" class="ag-list-thumb">',
+                img.image.url,
+                img.alt_text or obj.name,
+            )
+        return format_html('<span class="ag-list-thumb-empty">No img</span>')
 
     def save_model(self, request, obj: Product, form, change: bool) -> None:
         old_price = None

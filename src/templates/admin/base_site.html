@@ -1,0 +1,41 @@
+{% extends "admin/base.html" %}
+{% load i18n %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block extrahead %}
+    {{ block.super }}
+    <meta name="theme-color" content="#14532d">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Gallery Admin">
+{% endblock %}
+
+{% block branding %}
+    {% include "unfold/helpers/site_branding.html" %}
+{% endblock %}
+
+{% block nav-global %}{% endblock %}
+
+{% block footer %}
+    {{ block.super }}
+    <nav class="ag-admin-bottom-nav" aria-label="Creator quick navigation">
+        <a href="{% url 'admin:index' %}" class="ag-admin-tab {% if request.path == '/admin/' %}is-active{% endif %}">
+            <span class="material-symbols-outlined" aria-hidden="true">dashboard</span>
+            <span>Studio</span>
+        </a>
+        <a href="{% url 'admin:orders_order_changelist' %}" class="ag-admin-tab {% if '/admin/orders/' in request.path %}is-active{% endif %}">
+            <span class="material-symbols-outlined" aria-hidden="true">receipt_long</span>
+            <span>Orders</span>
+        </a>
+        <a href="{% url 'admin:catalog_product_changelist' %}" class="ag-admin-tab {% if '/admin/catalog/' in request.path %}is-active{% endif %}">
+            <span class="material-symbols-outlined" aria-hidden="true">palette</span>
+            <span>Artworks</span>
+        </a>
+        <a href="{% url 'admin:payments_paymentsubmission_changelist' %}" class="ag-admin-tab {% if '/admin/payments/' in request.path %}is-active{% endif %}">
+            <span class="material-symbols-outlined" aria-hidden="true">payments</span>
+            <span>Payments</span>
+        </a>
+    </nav>
+{% endblock %}

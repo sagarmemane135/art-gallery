@@ -162,3 +162,32 @@ class M4ImagesAndInventoryAdminTests(TestCase):
         latest = StockMovement.objects.filter(inventory_item=item).first()
         self.assertEqual(latest.quantity_delta, 2)
         self.assertEqual(latest.created_by, self.creator)
+
+    def test_product_admin_renders_existing_image_preview_and_fieldsets(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            with override_settings(MEDIA_ROOT=tmpdir):
+                uploaded = SimpleUploadedFile(
+                    "leaf-preview.png",
+                    make_test_image_bytes(fmt="PNG"),
+                    content_type="image/png",
+                )
+                img = ProductImage.objects.create(
+                    product=self.product,
+                    image=uploaded,
+                    alt_text="Leaf Preview",
+                    is_primary=True,
+                )
+                self.client.force_login(self.creator)
+
+                change_resp = self.client.get(reverse("admin:catalog_product_change", args=[self.product.pk]))
+                self.assertEqual(change_resp.status_code, 200)
+                self.assertContains(change_resp, "Artwork Details")
+                self.assertContains(change_resp, "Pricing &amp; Customisation")
+                self.assertContains(change_resp, "Publication &amp; Timestamps")
+                self.assertContains(change_resp, 'class="ag-img-preview"')
+                self.assertContains(change_resp, img.image.url)
+
+                list_resp = self.client.get(reverse("admin:catalog_product_changelist"))
+                self.assertEqual(list_resp.status_code, 200)
+                self.assertContains(list_resp, 'class="ag-list-thumb"')
+                self.assertContains(list_resp, img.image.url)

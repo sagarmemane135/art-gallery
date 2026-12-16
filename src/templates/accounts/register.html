@@ -1,11 +1,14 @@
 {% extends "base.html" %}
 
-{% block title %}Register — Art Gallery{% endblock %}
+{% block title %}Register — {{ store_profile.store_name|default:"Art Gallery" }}{% endblock %}
 
 {% block content %}
 <section class="card auth-card">
-    <h1>Create your account</h1>
-    <p class="help-text">Registration is required before placing an order. Please use a permanent email address.</p>
+    <div class="auth-header">
+        <p class="eyebrow">Collector Account</p>
+        <h1>Create your account</h1>
+        <p class="auth-subtitle">Registration is required before placing an order. Please use a permanent email address.</p>
+    </div>
 
     <form method="post" novalidate>
         {% csrf_token %}
@@ -17,15 +20,20 @@
             <div class="form-group">
                 <label for="{{ field.id_for_label }}">{{ field.label }}</label>
                 {{ field }}
+                {% if field.help_text %}
+                    <p class="field-help">{{ field.help_text|safe }}</p>
+                {% endif %}
                 {% if field.errors %}
                     <ul class="field-errors">{{ field.errors }}</ul>
                 {% endif %}
             </div>
         {% endfor %}
 
-        <button type="submit" class="btn btn-primary">Register</button>
+        <button type="submit" class="btn btn-primary btn-block">Create account</button>
     </form>
 
-    <p class="help-text">Already have an account? <a href="{% url 'accounts:login' %}">Sign in</a>.</p>
+    <div class="auth-footer">
+        <p class="help-text">Already have an account? <a href="{% url 'accounts:login' %}">Sign in</a>.</p>
+    </div>
 </section>
 {% endblock %}

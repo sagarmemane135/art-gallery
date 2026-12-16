@@ -41,6 +41,8 @@ This log separates user-confirmed business decisions from technical recommendati
 | D-033 | Quote expiry & revision policy (U-005): default quote validity is 72 hours (adjustable per quote by creator); expired or rejected quotes release reserved stock; revisions create immutable new versions (`v2`, `v3`, ...) preserving full quote history | Approved |
 | D-034 | Tax/GST invoice configuration (U-006): default to non-GST (`gst_enabled=False`, standard Order Receipt, zero tax claims); admin-configurable toggle, legal name/address, optional GSTIN, tax label/rate, and footer wording, audit-logged on every change | Approved |
 | D-035 | Notifications & WhatsApp scope (U-008): Phase 1 uses transactional email notifications for key order events (with `NotificationLog` and failure isolation per FR-093) plus WhatsApp click-to-chat support and pre-filled order-specific WhatsApp links; paid WhatsApp Business API automation deferred behind a clean adapter | Approved |
+| D-036 | Installable mobile PWA support & mobile admin ergonomics: serve separate storefront (`/manifest.webmanifest`, `start_url: "/"`) and Seller Admin (`/admin-manifest.webmanifest`, `start_url: "/admin/"`) manifests, brand PNG icons, `/offline/` fallback, security-safe `/sw.js` (never caches `/admin/`, `/accounts/`, `/orders/`, `/payments/`, `/wishlist/`, `/media/`), mobile-first admin login UI, and anti-zoom/anti-overflow mobile CSS (`admin-mobile.css` + `site.css`) | Approved |
+| D-037 | Modern Storefront & Unfold Studio UI refresh (`UI-1`–`UI-3`): 100% offline/self-hosted system editorial serif + sans typography (zero external font CDNs), Warm Alabaster & Botanical Emerald palette, mobile bottom app tab bars (Storefront + Admin), split editorial hero, matted artwork cards, interactive option pill cards, 5-step order stepper, copy-to-clipboard payment fields, and Unfold `DASHBOARD_CALLBACK` Studio Command Center with sidebar icons & status badges | Approved |
 
 ## B. Technical recommendations, not yet owner-approved
 
@@ -170,6 +172,24 @@ Earlier answers included `Q1 = a,b,c` and `Q6 = D`, but the exact question wordi
 - **Decision:** Implement transactional email notifications for key order lifecycle events (order submitted, quote issued, payment verified, payment rejected, order shipped) with a `NotificationLog` audit table and strict failure isolation so email delivery failures never corrupt order/payment state. Keep WhatsApp as click-to-chat support with pre-filled order reference links in Phase 1, and structure an adapter interface so automated WhatsApp messaging can be plugged in later if approved.
 - **Decision owner:** Project Owner
 - **Impacted documents/requirements:** `01-SRS.md`, `02-ARCHITECTURE.md`, `07-API-DESIGN.md`, `FR-082`, `FR-090`–`FR-093`
+- **Status:** Approved
+
+### D-036: Installable Mobile PWA Support & Mobile Admin Ergonomics
+- **Date:** 2026-12-15 / 2026-12-16
+- **Context/problem:** Creator requested mobile PWA installability before starting Phase 1 manual UAT, and reported during real-device testing that (a) Admin PWA defaulted to `/`, (b) default Unfold admin login was not mobile-friendly, and (c) mobile browsers auto-zoomed on 14px inputs and allowed unwanted horizontal scrolling.
+- **Options considered:** Plain mobile web only vs. lightweight Django-native PWA with separate Storefront/Admin manifests and targeted mobile CSS/login polish.
+- **Decision:** Add lightweight, zero-extra-dependency PWA support served from `apps.core` (`/manifest.webmanifest` with `id: "/"` & `start_url: "/"`, `/admin-manifest.webmanifest` with `id: "/admin/"` & `start_url: "/admin/"`, `/sw.js`, `/offline/`), custom mobile-first `templates/admin/login.html` (`16px` email/password inputs, Show/Hide toggle, safe-area padding), and global mobile anti-zoom/anti-overflow CSS (`static/css/admin-mobile.css` via `UNFOLD["STYLES"]` + `static/css/site.css`). Enforce strict security isolation in `sw.js`: never cache authenticated, private, or dynamic HTML/media endpoints.
+- **Decision owner:** Project Owner
+- **Impacted documents/requirements:** `05-UI-UX-GUIDELINES.md`, `06-SECURITY.md`, `12-REQUIREMENTS-TRACEABILITY.md`, `13-MANUAL-MOBILE-UAT-GUIDE.md`, `CHANGELOG.md`, `NFR-001`, `NFR-002`, `NFR-003`
+- **Status:** Approved
+
+### D-037: Offline Typography & Modern Storefront / Unfold Studio UI Refresh
+- **Date:** 2026-12-16
+- **Context/problem:** Creator requested a more modern boutique look for both the storefront and Unfold admin on mobile and laptop without leaving Django Templates + HTMX + Alpine.js + Django Unfold, and explicitly chose 100% offline/self-hosted system fonts (zero external font requests).
+- **Options considered:** Google Fonts CDN vs. 100% offline system editorial serif + sans stacks; bare Unfold index vs. custom `DASHBOARD_CALLBACK` Creator Command Center.
+- **Decision:** Keep 100% offline system typography (`--font-display` editorial serif + `--font-sans`), Warm Alabaster (`#f8f8f4`) & Botanical Emerald (`#14532d`) design system, native-style mobile bottom tab bars for both Storefront and Admin PWA, split editorial hero, matted artwork cards, interactive option cards, 5-step order stepper, one-tap copy-to-clipboard payment details, and Unfold `studio_dashboard_callback` with Material Symbols sidebar icons and status badges.
+- **Decision owner:** Project Owner
+- **Impacted documents/requirements:** `05-UI-UX-GUIDELINES.md`, `12-REQUIREMENTS-TRACEABILITY.md`, `13-MANUAL-MOBILE-UAT-GUIDE.md`, `CHANGELOG.md`, `FR-001`–`FR-107`, `NFR-001`, `NFR-007`
 - **Status:** Approved
 
 ## F. Change control

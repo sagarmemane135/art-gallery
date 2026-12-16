@@ -1,0 +1,78 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="ag-studio-home">
+    <section class="ag-studio-hero">
+        <div>
+            <p class="ag-studio-eyebrow">Creator Command Center</p>
+            <h1 class="ag-studio-title">Studio Overview</h1>
+            <p class="ag-studio-sub">Manage artworks, stock levels, shipping quotes, and manual payment verifications from one place.</p>
+        </div>
+        <div class="ag-quick-actions">
+            {% for action in studio_quick_actions %}
+                <a href="{{ action.url }}" class="ag-quick-btn {% if action.primary %}ag-quick-btn-primary{% endif %}">
+                    <span class="material-symbols-outlined" aria-hidden="true">{{ action.icon }}</span>
+                    <span>{{ action.label }}</span>
+                </a>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="ag-kpi-grid" aria-label="Key studio metrics">
+        {% for kpi in studio_kpis %}
+            <a href="{{ kpi.url }}" class="ag-kpi-card ag-kpi-{{ kpi.tone }}">
+                <span class="ag-kpi-label">{{ kpi.label }}</span>
+                <strong class="ag-kpi-value">{{ kpi.value }}</strong>
+                <span class="ag-kpi-hint">{{ kpi.hint }}</span>
+            </a>
+        {% endfor %}
+    </section>
+
+    <section class="ag-attention-grid" aria-label="Items needing creator attention">
+        <div class="ag-panel">
+            <div class="ag-panel-head">
+                <h2>Orders Awaiting Quote</h2>
+                <a href="{% url 'admin:orders_order_changelist' %}">View all &rarr;</a>
+            </div>
+            {% if studio_pending_orders %}
+                <ul class="ag-queue-list">
+                    {% for item in studio_pending_orders %}
+                        <li class="ag-queue-item">
+                            <div>
+                                <strong>{{ item.ref }}</strong>
+                                <span class="ag-queue-meta">&#8377;{{ item.subtotal }} &middot; {{ item.city }}</span>
+                            </div>
+                            <a href="{{ item.url }}" class="ag-queue-cta">Issue quote</a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="ag-empty-note">All caught up — no orders waiting for a shipping quote right now.</p>
+            {% endif %}
+        </div>
+
+        <div class="ag-panel">
+            <div class="ag-panel-head">
+                <h2>Payments Awaiting Verification</h2>
+                <a href="{% url 'admin:payments_paymentsubmission_changelist' %}">View all &rarr;</a>
+            </div>
+            {% if studio_pending_payments %}
+                <ul class="ag-queue-list">
+                    {% for item in studio_pending_payments %}
+                        <li class="ag-queue-item">
+                            <div>
+                                <strong>{{ item.ref }}</strong>
+                                <span class="ag-queue-meta">{{ item.method }} &middot; Ref {{ item.txn }}</span>
+                            </div>
+                            <a href="{{ item.url }}" class="ag-queue-cta">Verify</a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="ag-empty-note">No unverified UPI or bank transfer submissions pending.</p>
+            {% endif %}
+        </div>
+    </section>
+</div>
+{% endblock %}

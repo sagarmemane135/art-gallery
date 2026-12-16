@@ -46,8 +46,8 @@
         class="product-info-panel card"
         x-data="{ basePrice: {{ product.base_price }}, adjustment: 0, selectedLabel: 'Base artwork (no add-on)', selectedOptionId: '' }"
     >
-        <p class="eyebrow">{{ product.category.name }}</p>
-        <h1>{{ product.name }}</h1>
+        <p class="eyebrow-subtle">{{ product.category.name }}</p>
+        <h1 class="display-heading product-detail-title">{{ product.name }}</h1>
 
         <div class="price-display">
             <span class="price-amount">&#8377;<span x-text="(basePrice + adjustment).toFixed(2)">{{ product.base_price }}</span></span>
@@ -118,12 +118,12 @@
                                 class="qty-input"
                             >
                         </div>
-                        <button type="submit" class="btn btn-primary">Add to Order Request</button>
+                        <button type="submit" class="btn btn-primary btn-block">Add to Order Request</button>
                     </form>
                 {% else %}
                     <a
                         href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}"
-                        class="btn btn-primary"
+                        class="btn btn-primary btn-block"
                     >Sign in to prepare order request</a>
                 {% endif %}
             {% else %}

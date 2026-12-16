@@ -32,6 +32,7 @@ Phase 1 Milestones **M1–M13** are implemented and verified (66 automated unit,
 - `docs/02-ARCHITECTURE.md`: proposed technical structure and architecture decisions.
 - `docs/11-DECISION-LOG.md`: approved decisions, recommendations, and unresolved questions.
 - `docs/12-REQUIREMENTS-TRACEABILITY.md`: requirement-to-code/test mapping.
+- `docs/13-MANUAL-MOBILE-UAT-GUIDE.md`: step-by-step mobile LAN setup and Seller-POV end-to-end manual usability test guide.
 - `.agents/rules/`: focused engineering rules.
 - `.agents/workflows/`: repeatable development workflows.
 

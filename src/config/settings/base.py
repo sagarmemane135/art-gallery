@@ -5,6 +5,7 @@ Environment-specific settings live in `config.settings.dev` and `config.settings
 import os
 from pathlib import Path
 
+from django.templatetags.static import static
 from django.urls import reverse_lazy
 from dotenv import load_dotenv
 
@@ -150,8 +151,33 @@ SECURE_CONTENT_TYPE_NOSNIFF = True
 UNFOLD = {
     "SITE_TITLE": "Art Gallery Admin",
     "SITE_HEADER": "Art Gallery",
-    "SITE_SUBHEADER": "Creator Administration",
+    "SITE_SUBHEADER": "Creator Studio",
     "THEME": "light",
+    "DASHBOARD_CALLBACK": "apps.analytics.dashboard.studio_dashboard_callback",
+    "SITE_FAVICONS": [
+        {
+            "rel": "manifest",
+            "href": lambda request: "/admin-manifest.webmanifest",
+        },
+        {
+            "rel": "apple-touch-icon",
+            "sizes": "180x180",
+            "href": lambda request: static("icons/apple-touch-icon.png"),
+        },
+        {
+            "rel": "icon",
+            "sizes": "192x192",
+            "type": "image/png",
+            "href": lambda request: static("icons/icon-192.png"),
+        },
+    ],
+    "STYLES": [
+        lambda request: static("css/admin-mobile.css"),
+    ],
+    "SCRIPTS": [
+        lambda request: static("js/pwa-register.js"),
+        lambda request: static("js/admin-mobile.js"),
+    ],
     "COLORS": {
         "primary": {
             "50": "240 253 244",
@@ -176,14 +202,17 @@ UNFOLD = {
                 "items": [
                     {
                         "title": "Categories",
+                        "icon": "category",
                         "link": reverse_lazy("admin:catalog_category_changelist"),
                     },
                     {
                         "title": "Products",
+                        "icon": "palette",
                         "link": reverse_lazy("admin:catalog_product_changelist"),
                     },
                     {
                         "title": "Price Audit Log",
+                        "icon": "history",
                         "link": reverse_lazy("admin:catalog_catalogpriceauditlog_changelist"),
                     },
                 ],
@@ -193,10 +222,12 @@ UNFOLD = {
                 "items": [
                     {
                         "title": "Stock Levels",
+                        "icon": "inventory_2",
                         "link": reverse_lazy("admin:inventory_inventoryitem_changelist"),
                     },
                     {
                         "title": "Stock Movements",
+                        "icon": "swap_vert",
                         "link": reverse_lazy("admin:inventory_stockmovement_changelist"),
                     },
                 ],
@@ -206,18 +237,22 @@ UNFOLD = {
                 "items": [
                     {
                         "title": "Orders & Quotes",
+                        "icon": "receipt_long",
                         "link": reverse_lazy("admin:orders_order_changelist"),
                     },
                     {
                         "title": "Customisation Requests",
+                        "icon": "brush",
                         "link": reverse_lazy("admin:orders_customisationrequest_changelist"),
                     },
                     {
                         "title": "Order Prep Bags",
+                        "icon": "shopping_bag",
                         "link": reverse_lazy("admin:orders_orderprepitem_changelist"),
                     },
                     {
                         "title": "Notification Logs",
+                        "icon": "notifications",
                         "link": reverse_lazy("admin:notifications_notificationlog_changelist"),
                     },
                 ],
@@ -227,14 +262,17 @@ UNFOLD = {
                 "items": [
                     {
                         "title": "Payment Submissions",
+                        "icon": "payments",
                         "link": reverse_lazy("admin:payments_paymentsubmission_changelist"),
                     },
                     {
                         "title": "Payment Instructions",
+                        "icon": "account_balance",
                         "link": reverse_lazy("admin:payments_paymentinstruction_changelist"),
                     },
                     {
                         "title": "Payment Audit Log",
+                        "icon": "fact_check",
                         "link": reverse_lazy("admin:payments_paymentinstructionauditlog_changelist"),
                     },
                 ],
@@ -244,6 +282,7 @@ UNFOLD = {
                 "items": [
                     {
                         "title": "Creator Dashboard",
+                        "icon": "monitoring",
                         "link": reverse_lazy("analytics:dashboard"),
                     },
                 ],
@@ -253,14 +292,17 @@ UNFOLD = {
                 "items": [
                     {
                         "title": "Store Profile & WhatsApp",
+                        "icon": "storefront",
                         "link": reverse_lazy("admin:store_settings_storeprofilesettings_changelist"),
                     },
                     {
                         "title": "Tax & Invoice Settings",
+                        "icon": "receipt",
                         "link": reverse_lazy("admin:store_settings_taxinvoicesettings_changelist"),
                     },
                     {
                         "title": "Tax Settings Audit Log",
+                        "icon": "policy",
                         "link": reverse_lazy("admin:store_settings_taxinvoicesettingsauditlog_changelist"),
                     },
                 ],
@@ -270,18 +312,22 @@ UNFOLD = {
                 "items": [
                     {
                         "title": "Users",
+                        "icon": "group",
                         "link": reverse_lazy("admin:accounts_user_changelist"),
                     },
                     {
                         "title": "Customer Profiles",
+                        "icon": "badge",
                         "link": reverse_lazy("admin:accounts_customerprofile_changelist"),
                     },
                     {
                         "title": "Delivery Addresses",
+                        "icon": "location_on",
                         "link": reverse_lazy("admin:accounts_customeraddress_changelist"),
                     },
                     {
                         "title": "Wishlists",
+                        "icon": "favorite",
                         "link": reverse_lazy("admin:wishlist_wishlistitem_changelist"),
                     },
                 ],

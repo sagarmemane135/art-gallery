@@ -1,0 +1,306 @@
+{% extends "unfold/layouts/skeleton.html" %}
+{% load i18n static unfold %}
+
+{% block title %}{% translate "Log in" %} | {{ site_title|default:_("Art Gallery Admin") }}{% endblock %}
+
+{% block extrahead %}
+    {{ block.super }}
+    <meta name="theme-color" content="#15803d">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Gallery Admin">
+    <style>
+        .ag-login-shell {
+            min-height: 100dvh;
+            background: linear-gradient(180deg, #f0fdf4 0%, #f8faf8 55%, #ffffff 100%);
+            padding: max(1.25rem, env(safe-area-inset-top)) 1rem max(1.5rem, env(safe-area-inset-bottom));
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .ag-login-card {
+            width: 100%;
+            max-width: 26rem;
+            background: #ffffff;
+            border: 1px solid #dcfce7;
+            border-radius: 1.25rem;
+            box-shadow: 0 12px 32px rgba(21, 128, 61, 0.08);
+            padding: 1.75rem 1.35rem;
+        }
+        @media (min-width: 480px) {
+            .ag-login-card {
+                padding: 2.25rem 2rem;
+            }
+        }
+        .ag-login-brand {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        .ag-login-logo {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            box-shadow: 0 6px 16px rgba(21, 128, 61, 0.18);
+            margin-bottom: 0.85rem;
+        }
+        .ag-login-eyebrow {
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #15803d;
+            margin: 0 0 0.25rem;
+        }
+        .ag-login-title {
+            font-size: 1.45rem;
+            line-height: 1.25;
+            font-weight: 700;
+            color: #111827;
+            margin: 0;
+        }
+        .ag-login-sub {
+            font-size: 0.9rem;
+            color: #4b5563;
+            margin: 0.35rem 0 0;
+        }
+        .ag-field {
+            margin-bottom: 1.1rem;
+        }
+        .ag-label {
+            display: block;
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 0.45rem;
+        }
+        .ag-input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .ag-input {
+            width: 100%;
+            min-height: 50px;
+            padding: 0.75rem 0.95rem;
+            font-size: 16px;
+            line-height: 1.4;
+            color: #111827;
+            background: #f9fafb;
+            border: 1.5px solid #d1d5db;
+            border-radius: 0.75rem;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        .ag-input-password {
+            padding-right: 4.5rem;
+        }
+        .ag-input:focus {
+            outline: none;
+            background: #ffffff;
+            border-color: #16a34a;
+            box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.18);
+        }
+        .ag-pw-toggle {
+            position: absolute;
+            right: 0.35rem;
+            min-width: 44px;
+            min-height: 44px;
+            padding: 0 0.65rem;
+            border: none;
+            background: transparent;
+            color: #15803d;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border-radius: 0.5rem;
+            cursor: pointer;
+        }
+        .ag-pw-toggle:active {
+            background: #dcfce7;
+        }
+        .ag-submit {
+            width: 100%;
+            min-height: 52px;
+            margin-top: 0.5rem;
+            border: none;
+            border-radius: 0.85rem;
+            background: #15803d;
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            box-shadow: 0 6px 16px rgba(21, 128, 61, 0.22);
+            transition: background-color 0.15s ease, transform 0.08s ease;
+        }
+        .ag-submit:hover {
+            background: #166534;
+        }
+        .ag-submit:active {
+            transform: scale(0.99);
+        }
+        .ag-alert {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+            border-radius: 0.75rem;
+            padding: 0.85rem 1rem;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            margin-bottom: 1.15rem;
+        }
+        .ag-alert p {
+            margin: 0;
+        }
+        .ag-alert p + p {
+            margin-top: 0.35rem;
+        }
+        .ag-field-error {
+            color: #b91c1c;
+            font-size: 0.85rem;
+            margin: 0.35rem 0 0;
+        }
+        .ag-login-footer {
+            margin-top: 1.35rem;
+            padding-top: 1.1rem;
+            border-top: 1px solid #f3f4f6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            text-align: center;
+        }
+        .ag-back-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 44px;
+            padding: 0.4rem 0.85rem;
+            color: #15803d;
+            font-size: 0.92rem;
+            font-weight: 600;
+            text-decoration: none;
+            border-radius: 0.6rem;
+        }
+        .ag-back-link:active {
+            background: #f0fdf4;
+        }
+    </style>
+{% endblock %}
+
+{% block base %}
+<main class="ag-login-shell">
+    <section class="ag-login-card" aria-labelledby="admin-login-heading">
+        <div class="ag-login-brand">
+            <img
+                src="{% static 'icons/icon-192.png' %}"
+                alt="{{ site_title|default:'Art Gallery Admin' }}"
+                class="ag-login-logo"
+                width="56"
+                height="56"
+            >
+            <p class="ag-login-eyebrow">Creator Console</p>
+            <h1 id="admin-login-heading" class="ag-login-title">
+                {{ site_title|default:_("Art Gallery Admin") }}
+            </h1>
+            <p class="ag-login-sub">Sign in to manage artworks, quotes, and orders</p>
+        </div>
+
+        {% if form.errors or form.non_field_errors %}
+            <div class="ag-alert" role="alert">
+                {% if form.non_field_errors %}
+                    {% for error in form.non_field_errors %}
+                        <p>{{ error }}</p>
+                    {% endfor %}
+                {% else %}
+                    <p>{% translate "Please check your email and password and try again." %}</p>
+                {% endif %}
+                {% if user.is_authenticated %}
+                    <p>
+                        {% blocktranslate trimmed %}
+                            You are authenticated as {{ username }}, but are not authorized to access this page.
+                        {% endblocktranslate %}
+                    </p>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <form action="{{ app_path }}" method="post" id="login-form" x-data="{ showPw: false }">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next }}">
+
+            <div class="ag-field">
+                <label for="id_username" class="ag-label">
+                    {{ form.username.label|default:_("Email") }}
+                </label>
+                <input
+                    type="email"
+                    inputmode="email"
+                    name="{{ form.username.html_name }}"
+                    id="id_username"
+                    value="{{ form.username.value|default:'' }}"
+                    autocomplete="username"
+                    autocapitalize="none"
+                    autocorrect="off"
+                    spellcheck="false"
+                    placeholder="creator@example.com"
+                    class="ag-input"
+                    required
+                    autofocus
+                >
+                {% if form.username.errors %}
+                    <p class="ag-field-error">{{ form.username.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <div class="ag-field">
+                <label for="id_password" class="ag-label">
+                    {{ form.password.label|default:_("Password") }}
+                </label>
+                <div class="ag-input-wrap">
+                    <input
+                        :type="showPw ? 'text' : 'password'"
+                        type="password"
+                        name="{{ form.password.html_name }}"
+                        id="id_password"
+                        autocomplete="current-password"
+                        placeholder="Enter your password"
+                        class="ag-input ag-input-password"
+                        required
+                    >
+                    <button
+                        type="button"
+                        class="ag-pw-toggle"
+                        @click="showPw = !showPw"
+                        :aria-label="showPw ? 'Hide password' : 'Show password'"
+                        x-text="showPw ? 'Hide' : 'Show'"
+                    >Show</button>
+                </div>
+                {% if form.password.errors %}
+                    <p class="ag-field-error">{{ form.password.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="ag-submit">
+                <span>{% translate "Sign in to Admin" %}</span>
+                <span class="material-symbols-outlined" style="font-size: 20px;" aria-hidden="true">arrow_forward</span>
+            </button>
+        </form>
+
+        <div class="ag-login-footer">
+            <a href="/" class="ag-back-link">
+                &larr; {% translate "Back to Storefront" %}
+            </a>
+        </div>
+    </section>
+</main>
+{% endblock %}
