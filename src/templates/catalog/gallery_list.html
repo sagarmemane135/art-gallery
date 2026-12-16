@@ -17,18 +17,20 @@
     </div>
 </section>
 
-<section class="gallery-controls" aria-label="Filter and search artworks">
-    <div class="category-pills">
-        <a
-            href="{% url 'catalog:gallery_list' %}"
-            class="category-pill {% if not active_category %}category-pill-active{% endif %}"
-        >All</a>
-        {% for cat in categories %}
+<section class="gallery-toolbar" aria-label="Filter and search artworks">
+    <div class="gallery-toolbar-cats">
+        <div class="category-pills">
             <a
-                href="{% url 'catalog:category_detail' cat.slug %}"
-                class="category-pill {% if active_category and active_category.pk == cat.pk %}category-pill-active{% endif %}"
-            >{{ cat.name }}</a>
-        {% endfor %}
+                href="{% url 'catalog:gallery_list' %}"
+                class="category-pill {% if not active_category %}category-pill-active{% endif %}"
+            >All Artworks</a>
+            {% for cat in categories %}
+                <a
+                    href="{% url 'catalog:category_detail' cat.slug %}"
+                    class="category-pill {% if active_category and active_category.pk == cat.pk %}category-pill-active{% endif %}"
+                >{{ cat.name }}</a>
+            {% endfor %}
+        </div>
     </div>
 
     {% if active_category %}
@@ -40,14 +42,14 @@
     <form
         method="get"
         action="{{ filter_url }}"
-        class="filter-bar filter-bar-auto"
+        class="gallery-filter-row"
         hx-get="{{ filter_url }}"
         hx-target="#gallery-results"
         hx-swap="outerHTML"
         hx-push-url="true"
     >
-        <div class="filter-search-wrap">
-            <svg class="filter-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <div class="gallery-search-box">
+            <svg class="gallery-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
             </svg>
             <label class="sr-only" for="gallery-search">Search artworks</label>
@@ -56,7 +58,7 @@
                 type="search"
                 name="q"
                 value="{{ query }}"
-                placeholder="Search artworks..."
+                placeholder="Search paintings, Warli, Lippan, canvas..."
                 hx-get="{{ filter_url }}"
                 hx-trigger="input changed delay:350ms, search"
                 hx-target="#gallery-results"
@@ -66,21 +68,31 @@
             >
         </div>
 
-        <label class="sr-only" for="gallery-sort">Sort artworks</label>
-        <select
-            id="gallery-sort"
-            name="sort"
-            hx-get="{{ filter_url }}"
-            hx-trigger="change"
-            hx-target="#gallery-results"
-            hx-swap="outerHTML"
-            hx-push-url="true"
-            hx-include="#gallery-search"
-        >
-            <option value="newest" {% if sort == "newest" %}selected{% endif %}>Newest first</option>
-            <option value="price_asc" {% if sort == "price_asc" %}selected{% endif %}>Price: low to high</option>
-            <option value="price_desc" {% if sort == "price_desc" %}selected{% endif %}>Price: high to low</option>
-        </select>
+        <div class="gallery-sort-box">
+            <svg class="gallery-sort-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 6h18M7 12h10M10 18h4"/>
+            </svg>
+            <span class="gallery-sort-prefix" aria-hidden="true">Sort</span>
+            <label class="sr-only" for="gallery-sort">Sort artworks</label>
+            <select
+                id="gallery-sort"
+                name="sort"
+                aria-label="Sort artworks"
+                hx-get="{{ filter_url }}"
+                hx-trigger="change"
+                hx-target="#gallery-results"
+                hx-swap="outerHTML"
+                hx-push-url="true"
+                hx-include="#gallery-search"
+            >
+                <option value="newest" {% if sort == "newest" %}selected{% endif %}>Newest</option>
+                <option value="price_asc" {% if sort == "price_asc" %}selected{% endif %}>Price ↑</option>
+                <option value="price_desc" {% if sort == "price_desc" %}selected{% endif %}>Price ↓</option>
+            </select>
+            <svg class="gallery-sort-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 9l6 6 6-6"/>
+            </svg>
+        </div>
 
         <noscript>
             <button type="submit" class="btn btn-primary">Apply</button>

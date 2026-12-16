@@ -1,127 +1,197 @@
 {% extends "admin/base_site.html" %}
 
 {% block content %}
-<div style="display: flex; flex-direction: column; gap: 1.5rem;">
-    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;">
-        <div>
-            <h1 style="font-size: 1.45rem; font-weight: 700; margin: 0;">Creator Operational Analytics</h1>
-            <p style="margin: 0.25rem 0 0; color: #6b7280; font-size: 0.9rem;">
-                Revenue counts only orders with manually verified payment. No customer personal data is shown here.
-            </p>
+<div class="ag-studio-home ag-analytics-page">
+    <section class="ag-studio-hero ag-analytics-hero">
+        <div class="ag-analytics-head-row">
+            <div>
+                <p class="ag-studio-eyebrow">Creator Insights</p>
+                <h1 class="ag-studio-title">Creator Operational Analytics</h1>
+                <p class="ag-studio-sub">
+                    Revenue counts only orders with manually verified payment. No customer personal data is shown here.
+                </p>
+            </div>
+            <nav class="ag-period-switcher" aria-label="Analytics time period">
+                {% for key, label in periods %}
+                    <a
+                        href="?period={{ key }}"
+                        class="ag-period-pill {% if metrics.period == key %}is-active{% endif %}"
+                    >{{ label }}</a>
+                {% endfor %}
+            </nav>
         </div>
-        <div style="display: flex; flex-wrap: wrap; gap: 0.4rem;">
-            {% for key, label in periods %}
-                <a
-                    href="?period={{ key }}"
-                    style="padding: 0.45rem 0.85rem; border-radius: 8px; font-size: 0.875rem; font-weight: 600; text-decoration: none; border: 1px solid #bbf7d0; {% if metrics.period == key %}background: #15803d; color: #ffffff;{% else %}background: #f0fdf4; color: #166534;{% endif %}"
-                >{{ label }}</a>
-            {% endfor %}
-        </div>
-    </div>
+    </section>
 
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;">
-        <div style="padding: 1rem; border: 1px solid #d1d5db; border-radius: 10px;">
-            <div style="font-size: 0.82rem; color: #6b7280; font-weight: 600;">VERIFIED REVENUE</div>
-            <div style="font-size: 1.5rem; font-weight: 700; color: #166534; margin-top: 0.25rem;">INR {{ metrics.verified_revenue|floatformat:2 }}</div>
-            <div style="font-size: 0.82rem; color: #6b7280;">{{ metrics.verified_order_count }} verified order{{ metrics.verified_order_count|pluralize }}</div>
+    <section class="ag-analytics-kpis" aria-label="Operational metrics">
+        <div class="ag-kpi-card ag-kpi-featured">
+            <div class="ag-kpi-top">
+                <span class="ag-kpi-label">Verified Revenue</span>
+                <span class="material-symbols-outlined ag-kpi-icon" aria-hidden="true">payments</span>
+            </div>
+            <strong class="ag-kpi-value">&#8377;{{ metrics.verified_revenue|floatformat:2 }}</strong>
+            <span class="ag-kpi-hint">{{ metrics.verified_order_count }} verified order{{ metrics.verified_order_count|pluralize }}</span>
         </div>
-        <div style="padding: 1rem; border: 1px solid #d1d5db; border-radius: 10px;">
-            <div style="font-size: 0.82rem; color: #6b7280; font-weight: 600;">TOTAL ORDERS</div>
-            <div style="font-size: 1.5rem; font-weight: 700; margin-top: 0.25rem;">{{ metrics.total_orders }}</div>
-            <div style="font-size: 0.82rem; color: #6b7280;">Pending quote value: INR {{ metrics.pending_quote_value|floatformat:2 }}</div>
-        </div>
-        <div style="padding: 1rem; border: 1px solid #d1d5db; border-radius: 10px;">
-            <div style="font-size: 0.82rem; color: #6b7280; font-weight: 600;">AWAITING QUOTE</div>
-            <div style="font-size: 1.5rem; font-weight: 700; margin-top: 0.25rem;">{{ metrics.pending_actions.orders_awaiting_quote }}</div>
-            <a href="{% url 'admin:orders_order_changelist' %}?status__exact=submitted_pending_review" style="font-size: 0.82rem; color: #15803d;">Review orders &rarr;</a>
-        </div>
-        <div style="padding: 1rem; border: 1px solid #d1d5db; border-radius: 10px;">
-            <div style="font-size: 0.82rem; color: #6b7280; font-weight: 600;">PAYMENTS TO VERIFY</div>
-            <div style="font-size: 1.5rem; font-weight: 700; margin-top: 0.25rem;">{{ metrics.pending_actions.payments_awaiting_verification }}</div>
-            <a href="{% url 'admin:payments_paymentsubmission_changelist' %}?status__exact=pending" style="font-size: 0.82rem; color: #15803d;">Verify payments &rarr;</a>
-        </div>
-        <div style="padding: 1rem; border: 1px solid #d1d5db; border-radius: 10px;">
-            <div style="font-size: 0.82rem; color: #6b7280; font-weight: 600;">CUSTOMISATIONS</div>
-            <div style="font-size: 1.5rem; font-weight: 700; margin-top: 0.25rem;">{{ metrics.pending_actions.customisations_awaiting_review }}</div>
-            <a href="{% url 'admin:orders_customisationrequest_changelist' %}?status__exact=submitted" style="font-size: 0.82rem; color: #15803d;">Review requests &rarr;</a>
-        </div>
-        <div style="padding: 1rem; border: 1px solid #d1d5db; border-radius: 10px;">
-            <div style="font-size: 0.82rem; color: #6b7280; font-weight: 600;">PUBLISHED ARTWORKS</div>
-            <div style="font-size: 1.5rem; font-weight: 700; margin-top: 0.25rem;">{{ metrics.published_product_count }}</div>
-            <div style="font-size: 0.82rem; color: #6b7280;">Reserved copies: {{ metrics.total_reserved }}</div>
-        </div>
-    </div>
 
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem;">
-        <section style="padding: 1rem; border: 1px solid #d1d5db; border-radius: 10px;">
-            <h2 style="font-size: 1.05rem; font-weight: 700; margin: 0 0 0.75rem;">Orders by Status</h2>
+        <div class="ag-kpi-card ag-kpi-emerald">
+            <div class="ag-kpi-top">
+                <span class="ag-kpi-label">Total Orders</span>
+                <span class="material-symbols-outlined ag-kpi-icon" aria-hidden="true">receipt_long</span>
+            </div>
+            <strong class="ag-kpi-value">{{ metrics.total_orders }}</strong>
+            <span class="ag-kpi-hint">Pending quote value: &#8377;{{ metrics.pending_quote_value|floatformat:2 }}</span>
+        </div>
+
+        <a href="{% url 'admin:orders_order_changelist' %}?status__exact=submitted_pending_review" class="ag-kpi-card {% if metrics.pending_actions.orders_awaiting_quote %}ag-kpi-amber{% else %}ag-kpi-emerald{% endif %}">
+            <div class="ag-kpi-top">
+                <span class="ag-kpi-label">Awaiting Quote</span>
+                <span class="material-symbols-outlined ag-kpi-icon" aria-hidden="true">request_quote</span>
+            </div>
+            <strong class="ag-kpi-value">{{ metrics.pending_actions.orders_awaiting_quote }}</strong>
+            <span class="ag-kpi-link">Review orders &rarr;</span>
+        </a>
+
+        <a href="{% url 'admin:payments_paymentsubmission_changelist' %}?status__exact=pending" class="ag-kpi-card {% if metrics.pending_actions.payments_awaiting_verification %}ag-kpi-amber{% else %}ag-kpi-emerald{% endif %}">
+            <div class="ag-kpi-top">
+                <span class="ag-kpi-label">Payments to Verify</span>
+                <span class="material-symbols-outlined ag-kpi-icon" aria-hidden="true">fact_check</span>
+            </div>
+            <strong class="ag-kpi-value">{{ metrics.pending_actions.payments_awaiting_verification }}</strong>
+            <span class="ag-kpi-link">Verify payments &rarr;</span>
+        </a>
+
+        <a href="{% url 'admin:orders_customisationrequest_changelist' %}?status__exact=submitted" class="ag-kpi-card {% if metrics.pending_actions.customisations_awaiting_review %}ag-kpi-amber{% else %}ag-kpi-emerald{% endif %}">
+            <div class="ag-kpi-top">
+                <span class="ag-kpi-label">Customisations</span>
+                <span class="material-symbols-outlined ag-kpi-icon" aria-hidden="true">brush</span>
+            </div>
+            <strong class="ag-kpi-value">{{ metrics.pending_actions.customisations_awaiting_review }}</strong>
+            <span class="ag-kpi-link">Review requests &rarr;</span>
+        </a>
+
+        <a href="{% url 'admin:catalog_product_changelist' %}" class="ag-kpi-card ag-kpi-emerald">
+            <div class="ag-kpi-top">
+                <span class="ag-kpi-label">Published Artworks</span>
+                <span class="material-symbols-outlined ag-kpi-icon" aria-hidden="true">palette</span>
+            </div>
+            <strong class="ag-kpi-value">{{ metrics.published_product_count }}</strong>
+            <span class="ag-kpi-hint">Reserved copies: {{ metrics.total_reserved }}</span>
+        </a>
+    </section>
+
+    <section class="ag-attention-grid" aria-label="Operational breakdowns">
+        <div class="ag-panel">
+            <div class="ag-panel-head">
+                <h2 class="ag-panel-title-icon">
+                    <span class="material-symbols-outlined" aria-hidden="true">donut_small</span>
+                    <span>Orders by Status</span>
+                </h2>
+                <a href="{% url 'admin:orders_order_changelist' %}">All orders &rarr;</a>
+            </div>
             {% if metrics.status_breakdown %}
-                <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.45rem;">
+                <ul class="ag-metric-list">
                     {% for row in metrics.status_breakdown %}
-                        <li style="display: flex; justify-content: space-between; gap: 0.5rem;">
-                            <span>{{ row.label }}</span>
-                            <strong>{{ row.count }}</strong>
+                        <li class="ag-metric-row">
+                            <span class="ag-metric-name">{{ row.label }}</span>
+                            <span class="ag-count-pill ag-count-emerald">{{ row.count }}</span>
                         </li>
                     {% endfor %}
                 </ul>
             {% else %}
-                <p style="color: #6b7280; margin: 0;">No orders in this period.</p>
+                <div class="ag-empty-state">
+                    <span class="material-symbols-outlined" aria-hidden="true">inbox</span>
+                    <p class="ag-empty-note">No orders recorded in this period yet.</p>
+                </div>
             {% endif %}
-        </section>
+        </div>
 
-        <section style="padding: 1rem; border: 1px solid #d1d5db; border-radius: 10px;">
-            <h2 style="font-size: 1.05rem; font-weight: 700; margin: 0 0 0.75rem;">Popular Artworks (Ordered)</h2>
+        <div class="ag-panel">
+            <div class="ag-panel-head">
+                <h2 class="ag-panel-title-icon">
+                    <span class="material-symbols-outlined" aria-hidden="true">trending_up</span>
+                    <span>Popular Artworks (Ordered)</span>
+                </h2>
+            </div>
             {% if metrics.top_ordered %}
-                <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.45rem;">
+                <ul class="ag-metric-list">
                     {% for item in metrics.top_ordered %}
-                        <li style="display: flex; justify-content: space-between; gap: 0.5rem;">
-                            <span>{{ item.product_name_snapshot }}</span>
-                            <strong>{{ item.total_qty }} qty</strong>
+                        <li class="ag-metric-row">
+                            <span class="ag-metric-name">
+                                <span class="ag-rank-badge">#{{ forloop.counter }}</span>
+                                {{ item.product_name_snapshot }}
+                            </span>
+                            <span class="ag-count-pill ag-count-emerald">{{ item.total_qty }} qty</span>
                         </li>
                     {% endfor %}
                 </ul>
             {% else %}
-                <p style="color: #6b7280; margin: 0;">No ordered artworks in this period.</p>
+                <div class="ag-empty-state">
+                    <span class="material-symbols-outlined" aria-hidden="true">palette</span>
+                    <p class="ag-empty-note">No ordered artworks in this period yet.</p>
+                </div>
             {% endif %}
-        </section>
+        </div>
 
-        <section style="padding: 1rem; border: 1px solid #d1d5db; border-radius: 10px;">
-            <h2 style="font-size: 1.05rem; font-weight: 700; margin: 0 0 0.75rem;">Most Wishlisted Artworks</h2>
+        <div class="ag-panel">
+            <div class="ag-panel-head">
+                <h2 class="ag-panel-title-icon">
+                    <span class="material-symbols-outlined" aria-hidden="true">favorite</span>
+                    <span>Most Wishlisted Artworks</span>
+                </h2>
+            </div>
             {% if metrics.top_wishlisted %}
-                <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.45rem;">
+                <ul class="ag-metric-list">
                     {% for item in metrics.top_wishlisted %}
-                        <li style="display: flex; justify-content: space-between; gap: 0.5rem;">
-                            <span>{{ item.product__name }}</span>
-                            <strong>{{ item.wishlist_count }}</strong>
+                        <li class="ag-metric-row">
+                            <span class="ag-metric-name">
+                                <span class="ag-rank-badge">#{{ forloop.counter }}</span>
+                                {{ item.product__name }}
+                            </span>
+                            <span class="ag-count-pill ag-count-emerald">{{ item.wishlist_count }} saved</span>
                         </li>
                     {% endfor %}
                 </ul>
             {% else %}
-                <p style="color: #6b7280; margin: 0;">No wishlisted artworks yet.</p>
+                <div class="ag-empty-state">
+                    <span class="material-symbols-outlined" aria-hidden="true">favorite_border</span>
+                    <p class="ag-empty-note">No wishlisted artworks yet.</p>
+                </div>
             {% endif %}
-        </section>
+        </div>
 
-        <section style="padding: 1rem; border: 1px solid #d1d5db; border-radius: 10px;">
-            <h2 style="font-size: 1.05rem; font-weight: 700; margin: 0 0 0.75rem;">Inventory Health</h2>
-            <p style="margin: 0 0 0.5rem; font-size: 0.9rem;">
-                Low stock (&le; 2 sellable): <strong>{{ metrics.low_stock_items|length }}</strong> &middot;
-                Out of stock: <strong>{{ metrics.out_of_stock_items|length }}</strong>
-            </p>
-            {% if metrics.low_stock_items %}
-                <ul style="margin: 0.4rem 0 0 1.1rem; font-size: 0.9rem;">
+        <div class="ag-panel">
+            <div class="ag-panel-head">
+                <h2 class="ag-panel-title-icon">
+                    <span class="material-symbols-outlined" aria-hidden="true">inventory_2</span>
+                    <span>Inventory Health</span>
+                </h2>
+                <a href="{% url 'admin:inventory_inventoryitem_changelist' %}">Manage stock &rarr;</a>
+            </div>
+            <div class="ag-health-summary">
+                <span class="ag-count-pill ag-count-amber">Low stock (&le; 2): {{ metrics.low_stock_items|length }}</span>
+                <span class="ag-count-pill ag-count-danger">Out of stock: {{ metrics.out_of_stock_items|length }}</span>
+            </div>
+            {% if metrics.low_stock_items or metrics.out_of_stock_items %}
+                <ul class="ag-metric-list">
                     {% for inv in metrics.low_stock_items %}
-                        <li>{{ inv.product.name }} — {{ inv.sellable_quantity }} left</li>
+                        <li class="ag-metric-row">
+                            <span class="ag-metric-name">{{ inv.product.name }}</span>
+                            <span class="ag-count-pill ag-count-amber">{{ inv.sellable_quantity }} left</span>
+                        </li>
                     {% endfor %}
-                </ul>
-            {% endif %}
-            {% if metrics.out_of_stock_items %}
-                <ul style="margin: 0.4rem 0 0 1.1rem; font-size: 0.9rem; color: #991b1b;">
                     {% for inv in metrics.out_of_stock_items %}
-                        <li>{{ inv.product.name }} — Out of stock</li>
+                        <li class="ag-metric-row">
+                            <span class="ag-metric-name">{{ inv.product.name }}</span>
+                            <span class="ag-count-pill ag-count-danger">Out of stock</span>
+                        </li>
                     {% endfor %}
                 </ul>
+            {% else %}
+                <div class="ag-empty-state">
+                    <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+                    <p class="ag-empty-note">All published artworks have healthy stock levels.</p>
+                </div>
             {% endif %}
-        </section>
-    </div>
+        </div>
+    </section>
 </div>
 {% endblock %}

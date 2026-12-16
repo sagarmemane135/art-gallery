@@ -21,6 +21,7 @@ db.sqlite3-wal
 db.sqlite3-shm
 media/
 staticfiles/
+*-migration-*.zip
 
 # IDE & OS
 .vscode/

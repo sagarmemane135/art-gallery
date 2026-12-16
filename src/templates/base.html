@@ -31,16 +31,24 @@
                 type="button"
                 class="menu-toggle"
                 aria-controls="primary-nav"
+                aria-label="Toggle navigation menu"
                 :aria-expanded="menuOpen.toString()"
                 @click="menuOpen = !menuOpen"
             >
                 <span class="sr-only">Toggle navigation menu</span>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                    <path x-show="!menuOpen" d="M4 7h16M4 12h16M4 17h16" />
-                    <path x-show="menuOpen" x-cloak d="M6 6l12 12M18 6l-12 12" />
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <path d="M4 7h16M4 12h16M4 17h16" />
                 </svg>
-                <span class="menu-toggle-label" x-text="menuOpen ? 'Close' : 'Menu'">Menu</span>
             </button>
+
+            <div
+                class="nav-drawer-backdrop"
+                x-show="menuOpen"
+                x-cloak
+                x-transition.opacity.duration.200ms
+                @click="menuOpen = false"
+                aria-hidden="true"
+            ></div>
 
             <nav
                 id="primary-nav"
@@ -48,6 +56,22 @@
                 class="site-nav"
                 :class="{ 'site-nav-open': menuOpen }"
             >
+                <div class="nav-drawer-header">
+                    <span class="nav-drawer-brand">
+                        <img src="{% static 'icons/icon-192.png' %}" alt="" class="brand-mark" width="28" height="28" aria-hidden="true">
+                        <span>{{ store_profile.store_name|default:"Art Gallery" }}</span>
+                    </span>
+                    <button
+                        type="button"
+                        class="nav-drawer-close"
+                        aria-label="Close navigation menu"
+                        @click="menuOpen = false"
+                    >
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                            <path d="M6 6l12 12M18 6l-12 12" />
+                        </svg>
+                    </button>
+                </div>
                 <div class="nav-group nav-group-primary">
                     <span class="nav-section-label">Explore</span>
                     <a href="{% url 'core:home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}is-active{% endif %}" {% if request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %}>Home</a>

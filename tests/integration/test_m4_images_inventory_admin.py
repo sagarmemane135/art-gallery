@@ -191,3 +191,9 @@ class M4ImagesAndInventoryAdminTests(TestCase):
                 self.assertEqual(list_resp.status_code, 200)
                 self.assertContains(list_resp, 'class="ag-list-thumb"')
                 self.assertContains(list_resp, img.image.url)
+
+                InventoryItem.objects.create(product=self.product, available_quantity=4)
+                inv_resp = self.client.get(reverse("admin:inventory_inventoryitem_changelist"))
+                self.assertEqual(inv_resp.status_code, 200)
+                self.assertContains(inv_resp, 'class="ag-inline-thumb"')
+                self.assertContains(inv_resp, img.image.url)

@@ -1,6 +1,7 @@
 from django import forms
 from django.contrib import admin
 from django.core.exceptions import ValidationError
+from django.utils.html import format_html
 from unfold.admin import ModelAdmin
 
 from .models import InventoryItem, StockMovement
@@ -40,14 +41,34 @@ class InventoryItemAdminForm(forms.ModelForm):
 class InventoryItemAdmin(ModelAdmin):
     form = InventoryItemAdminForm
     list_display = (
-        "product",
+        "product_with_thumb",
         "available_quantity",
         "reserved_quantity",
         "sellable_quantity_display",
         "updated_at",
     )
+    list_display_links = ("product_with_thumb",)
     search_fields = ("product__name", "product__slug")
     readonly_fields = ("reserved_quantity", "updated_at")
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).select_related("product").prefetch_related("product__images")
+
+    @admin.display(description="Product", ordering="product__name")
+    def product_with_thumb(self, obj: InventoryItem) -> str:
+        images = list(obj.product.images.all())
+        images.sort(key=lambda img: (not img.is_primary, img.display_order, img.pk))
+        if images and images[0].image:
+            return format_html(
+                '<span class="ag-inline-thumb-cell">'
+                '<img src="{}" alt="{}" class="ag-inline-thumb">'
+                "<span>{}</span>"
+                "</span>",
+                images[0].image.url,
+                images[0].alt_text or obj.product.name,
+                obj.product.name,
+            )
+        return obj.product.name
 
     @admin.display(description="Sellable")
     def sellable_quantity_display(self, obj: InventoryItem) -> int:

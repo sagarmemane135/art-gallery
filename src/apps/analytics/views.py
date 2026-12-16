@@ -16,10 +16,10 @@ def analytics_dashboard_view(request: HttpRequest) -> HttpResponse:
         "title": "Creator Analytics",
         "metrics": metrics,
         "periods": [
-            ("7d", "Last 7 days"),
-            ("30d", "Last 30 days"),
-            ("90d", "Last 90 days"),
-            ("all", "All time"),
+            ("7d", "7 Days"),
+            ("30d", "30 Days"),
+            ("90d", "90 Days"),
+            ("all", "All"),
         ],
     }
     return render(request, "admin/analytics/dashboard.html", context)

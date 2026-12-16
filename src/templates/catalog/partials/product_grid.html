@@ -7,27 +7,48 @@
         </div>
 
         {% if page_obj.has_other_pages %}
-            <nav class="pagination" aria-label="Gallery pagination">
+            <nav class="pagination pagination-nums" aria-label="Gallery pagination">
                 {% if page_obj.has_previous %}
                     <a
-                        class="btn btn-secondary"
+                        class="page-num-btn"
+                        aria-label="Previous page"
                         href="?page={{ page_obj.previous_page_number }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}{% if sort != 'newest' %}&amp;sort={{ sort }}{% endif %}"
                         hx-get="?page={{ page_obj.previous_page_number }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}{% if sort != 'newest' %}&amp;sort={{ sort }}{% endif %}"
                         hx-target="#gallery-results"
                         hx-swap="outerHTML"
                         hx-push-url="true"
-                    >Previous</a>
+                    >&lsaquo;</a>
+                {% else %}
+                    <span class="page-num-btn page-num-disabled" aria-disabled="true">&lsaquo;</span>
                 {% endif %}
-                <span class="pagination-status">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+
+                {% for num in page_obj.paginator.page_range %}
+                    {% if num == page_obj.number %}
+                        <span class="page-num-btn page-num-active" aria-current="page">{{ num }}</span>
+                    {% else %}
+                        <a
+                            class="page-num-btn"
+                            href="?page={{ num }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}{% if sort != 'newest' %}&amp;sort={{ sort }}{% endif %}"
+                            hx-get="?page={{ num }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}{% if sort != 'newest' %}&amp;sort={{ sort }}{% endif %}"
+                            hx-target="#gallery-results"
+                            hx-swap="outerHTML"
+                            hx-push-url="true"
+                        >{{ num }}</a>
+                    {% endif %}
+                {% endfor %}
+
                 {% if page_obj.has_next %}
                     <a
-                        class="btn btn-secondary"
+                        class="page-num-btn"
+                        aria-label="Next page"
                         href="?page={{ page_obj.next_page_number }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}{% if sort != 'newest' %}&amp;sort={{ sort }}{% endif %}"
                         hx-get="?page={{ page_obj.next_page_number }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}{% if sort != 'newest' %}&amp;sort={{ sort }}{% endif %}"
                         hx-target="#gallery-results"
                         hx-swap="outerHTML"
                         hx-push-url="true"
-                    >Next</a>
+                    >&rsaquo;</a>
+                {% else %}
+                    <span class="page-num-btn page-num-disabled" aria-disabled="true">&rsaquo;</span>
                 {% endif %}
             </nav>
         {% endif %}

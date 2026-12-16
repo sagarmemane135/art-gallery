@@ -55,6 +55,24 @@ body {
     display: block;
 }
 
+.ag-inline-thumb-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 0;
+}
+
+.ag-inline-thumb {
+    width: 34px;
+    height: 34px;
+    object-fit: cover;
+    border-radius: 7px;
+    border: 1px solid #dcfce7;
+    background: #f0fdf4;
+    flex-shrink: 0;
+    display: block;
+}
+
 .ag-list-thumb-empty {
     display: inline-flex;
     align-items: center;
@@ -795,4 +813,230 @@ label {
         color: #14532d;
         border-color: rgba(20, 83, 45, 0.2);
     }
+}
+
+
+/* =====================================================================
+   UAT-15: Modern Creator Operational Analytics Dashboard
+   ===================================================================== */
+.ag-analytics-head-row {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+@media (min-width: 900px) {
+    .ag-analytics-head-row {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+}
+
+.ag-period-switcher {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(20, 83, 45, 0.14);
+}
+
+@media (min-width: 769px) {
+    .ag-period-switcher {
+        display: inline-flex;
+        flex-wrap: nowrap;
+        width: auto;
+        flex-shrink: 0;
+        gap: 0.3rem;
+        padding: 0.3rem;
+    }
+}
+
+.ag-period-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 0.3rem 0.45rem;
+    border-radius: 9px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #374151;
+    text-align: center;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+@media (min-width: 769px) {
+    .ag-period-pill {
+        padding: 0.35rem 0.9rem;
+        font-size: 0.84rem;
+    }
+}
+
+.ag-period-pill:hover {
+    background: #eef5f0;
+    color: #14532d;
+}
+
+.ag-period-pill.is-active {
+    background: #14532d;
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(20, 83, 45, 0.22);
+}
+
+.ag-analytics-kpis {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+}
+
+@media (min-width: 960px) {
+    .ag-analytics-kpis {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+    }
+}
+
+.ag-kpi-featured {
+    background: linear-gradient(145deg, #14532d 0%, #166534 100%) !important;
+    border-color: #14532d !important;
+    color: #ffffff !important;
+}
+
+.ag-kpi-featured .ag-kpi-label,
+.ag-kpi-featured .ag-kpi-hint,
+.ag-kpi-featured .ag-kpi-icon {
+    color: rgba(255, 255, 255, 0.86) !important;
+}
+
+.ag-kpi-featured .ag-kpi-value {
+    color: #ffffff !important;
+}
+
+.ag-kpi-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.ag-kpi-icon {
+    font-size: 20px;
+    color: #14532d;
+    opacity: 0.85;
+}
+
+.ag-kpi-link {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #14532d;
+}
+
+.ag-panel-title-icon {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.ag-panel-title-icon .material-symbols-outlined {
+    font-size: 20px;
+    color: #14532d;
+}
+
+.ag-metric-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.ag-metric-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.6rem 0.75rem;
+    border-radius: 10px;
+    background: #f9fafb;
+    border: 1px solid #f3f4f6;
+}
+
+.ag-metric-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #1f2937;
+    min-width: 0;
+}
+
+.ag-rank-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 26px;
+    height: 22px;
+    padding: 0 0.35rem;
+    border-radius: 6px;
+    background: #e6f2ea;
+    color: #14532d;
+    font-size: 0.72rem;
+    font-weight: 800;
+    flex-shrink: 0;
+}
+
+.ag-count-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.ag-count-emerald {
+    background: #dcfce7;
+    color: #14532d;
+}
+
+.ag-count-amber {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.ag-count-danger {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.ag-health-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.85rem;
+}
+
+.ag-empty-state {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.85rem;
+    border-radius: 10px;
+    background: #f9fafb;
+    color: #6b7280;
+}
+
+.ag-empty-state .material-symbols-outlined {
+    font-size: 20px;
+    color: #9ca3af;
 }
